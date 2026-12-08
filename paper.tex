@@ -1,0 +1,688 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.45cm,left=2.65cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{eso-pic}
+\usepackage{xcolor}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Om}{\Omega_L}
+\newcommand{\Bmeas}{\mathcal{B}^{\mathrm{meas}}_{L,m}}
+\newcommand{\Smeas}{\mathcal{S}^{\mathrm{meas}}_{L,m}}
+\newcommand{\Bper}{\mathcal{B}^{\mathrm{per}}_{L,m}}
+\newcommand{\Ttilde}{\widetilde{T}}
+\newcommand{\ipw}[2]{\langle #1, #2 \rangle_{w^{-1}}}
+
+\title{\bfseries The Collapse: Machine-Checked Bond and Site Reflection Positivity, Coupling Sharpness, and Osterwalder--Schrader Reconstruction for the Coupled $\Z_2^L$ Slice}
+
+\author{Lluis Eriksson\\[3pt]
+\small Independent Researcher, \"Ostersund, Sweden\\[-1pt]
+\small \texttt{editor@airr.science}}
+
+\date{December 8, 2026\\[4pt]
+\small Version 2 of \href{https://airr.science/papers/ARR-2026-223XBWQ8PQ8Z2RDS/}{\texttt{ARR-2026-223XBWQ8PQ8Z2RDS}}\\[-1pt]
+\small Code \& Formal Proofs: \href{https://github.com/lluiseriksson/z2-reflection-collapse-v2}{\texttt{github.com/lluiseriksson/z2-reflection-collapse-v2}} (\texttt{v1.0.0})}
+
+\begin{document}
+\AddToShipoutPictureBG*{%
+  \AtPageLowerLeft{%
+    \put(22,52){\rotatebox{90}{\textcolor[rgb]{0.12,0.28,0.52}{\fontsize{14}{14}\selectfont\sffamily\bfseries AIRR.SCIENCE\ \ $\cdot$\ \ ARR-2026-223XBWQ8PQ8Z2RDS v2\ \ [Mathematical Physics]\ \ 2026-12-08}}}%
+  }%
+}
+\maketitle
+
+\begin{abstract}
+We present a self-contained, formally verified mathematical-physics analysis of finite-volume Osterwalder--Schrader (OS) reflection positivity, coupling sharpness, Hilbert-space reconstruction, and temporal boundary geometry for one-dimensional chains of coupled $\Z_2^L$ spin slices with arbitrary strictly positive slice source weights $w : \Z_2^L \to \R_{>0}$ and symmetric inter-slice Ising transfer kernels $K_{a,b}(\sigma,\tau) = \prod_{j=1}^L (a\,\mathbf{1}_{\sigma_j=\tau_j} + b\,\mathbf{1}_{\sigma_j\neq\tau_j})$ (specializing to $a=e^\beta$, $b=e^{-\beta}$). Upgrading Version~1 of \texttt{ARR-2026-223XBWQ8PQ8Z2RDS}---which left the site-reflection measure bridge, the $\beta \ge 0$ necessity witness, and OS reconstruction open and lacked self-contained definitions, proofs, and reproducible compilation artifacts---we close every open claim and establish six main results:
+(1)~a self-contained Walsh--Hadamard spectral theorem for $K_{a,b}$ across all $L \ge 0$, proving exact eigenvalues $\lambda_S = (a+b)^{L-|S|}(a-b)^{|S|}$, exact minimum eigenvalues $(a-b)(a+b)^{L-1}$ (multiplicity $L$) for $0<a<b$ and $(a-b)^L$ for $0\le b\le a$, and positive semidefiniteness for $L\ge 1$ if and only if $a\ge b$ ($\beta \ge 0$);
+(2)~complete open-boundary bond-reflection positivity on even paths of $2m+2$ slices for complex half-chain observables and finite Hermitian Gram matrices via a half-pair bijection, exact weight splitting, boundary collapse $\Phi_m$, and generic real-to-complex reduction;
+(3)~complete resolution of the open site-reflection measure bridge on odd paths of $2m+1$ slices via a fibred-product bijection $\mathcal{F}_{L,m} \xrightarrow{\sim} \Om^{2m+1}$ over the shared middle slice $\sigma$ and exact weight identity $W_{2m+1}(\mathrm{join}_S(a,b))\,w(\sigma) = W_{m+1}(a)W_{m+1}(b)$, proving Hermitian Gram positivity for \emph{all} real symmetric kernels $K$ (including antiferromagnetic $\beta < 0$) while clarifying that kernel symmetry $K=K^T$ is used in the path-measure bridge whereas kernel positivity is never used;
+(4)~universal surjectivity of $\Phi_m$ via an explicit pinned-interior right inverse $J_m$ ($\Phi_m \circ J_m = \mathrm{id}$) for all $L,m \ge 0$, yielding an explicit antiferromagnetic sharpness witness $F^*_{L,m} = J_m(\chi_{e_0})$ with exact negative bond pairing $2^L(a-b)(a+b)^{L-1} < 0$ for every $L\ge 1$, $m\ge 0$, $w>0$, and $\beta<0$;
+(5)~complete finite-volume OS reconstruction via the square-root-free transfer operator $(\Ttilde u)(\sigma) = w(\sigma)\sum_\tau K(\sigma,\tau)u(\tau)$, which is self-adjoint on $(\C^{\Om}, \ipw{\cdot}{\cdot})$, intertwines the temporal shift via $\Phi_{m+1}(U F) = \Ttilde(\Phi_m F)$, unifies site and bond pairings as $\ipw{\Phi_m F}{\Ttilde^{2k}\Phi_m G}$ and $\ipw{\Phi_m F}{\Ttilde^{2k+1}\Phi_m G}$, obeys the exact OS Cauchy--Schwarz inequality $|\Bmeas(F,F)|^2 \le \Smeas(F,F)\,\Smeas(UF,UF)$ for all $\beta \in \R$, and exhibits a sharp critical rank-1 collapse $\dim\mathcal{H}_{\mathrm{bond}} = 1 < 2^L = \dim\mathcal{H}_{\mathrm{site}}$ at $\beta = 0$; and
+(6)~an explicit open-vs.-periodic temporal boundary contrast showing single-boundary factorization fails on periodic chains while two-boundary collapse restores periodic bond reflection positivity via $K\otimes K$.
+All 46 algebraic, combinatorial, spectral, and reconstruction theorems are machine-checked in standalone zero-Mathlib Lean~4.36.0 (\texttt{-DwarningAsError=true}, 0 \texttt{sorry}, 0 \texttt{native\_decide}, axioms strictly within \texttt{[propext, Classical.choice, Quot.sound]}) and cross-checked by an AST-audited zero-floating-point exact rational Python/SymPy suite (5 suites, 6/6 \texttt{pytest -W error}).
+\end{abstract}
+
+\section{Introduction and Scope}
+\label{sec:intro}
+
+Reflection positivity (RP) is the central positivity axiom of Euclidean constructive quantum field theory~\cite{OsterwalderSchrader1973,OsterwalderSchrader1975} and lattice statistical mechanics~\cite{OsterwalderSeiler1978,FrohlichIsraelLiebSimon1978,GlimmJaffe1987}. On a discrete time lattice, reflection positivity across a hyperplane separating past and future half-chains allows one to quotient the algebra of past observables by the null space of the reflected pairing and reconstruct a physical Hilbert space $\mathcal{H}_{\mathrm{phys}}$ together with a self-adjoint transfer operator $T$.
+
+Version~1 of this record (\href{https://airr.science/papers/ARR-2026-223XBWQ8PQ8Z2RDS/}{\texttt{ARR-2026-223XBWQ8PQ8Z2RDS}}, July~2026) extended endpoint reflection positivity for real single-slice observables~\cite{Eriksson2026Weight,Eriksson2026Measure} to complex half-chain observables and finite Gram matrices on the coupled $\Z_2^L$ slice chain. While v1 established the bond-reflection bridge on $2m+2$ slices, it suffered from four substantive limitations: (i)~the unfactored pairings, whole-path Gibbs weights (and open temporal boundary conditions), and all mathematical proofs were omitted from the manuscript in favor of external Lean symbol names; (ii)~the site-reflection path-measure bijection and weight identity (on $2m+1$ slices), the sharpness witness proving necessity of $\beta \ge 0$ for $L\ge 1$, and OS Hilbert-space/transfer-operator reconstruction were all left open; (iii)~the Lean dependency tree on the original host had been lost prior to the cited checkpoint; and (iv)~the manuscript relied on external unpublished companion results for positive semidefiniteness of the transfer kernel $K$.
+
+This Version~2 completely resolves every mathematical, expositional, and verification gap of Version~1 in a standalone, self-contained monograph and public MIT repository (\href{https://github.com/lluiseriksson/z2-reflection-collapse-v2}{\texttt{z2-reflection-collapse-v2}}, tag~\texttt{v1.0.0}). Table~\ref{tab:status} records the exact progression from v1 to v2 across every claim.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Claim-by-claim resolution from Version~1 to Version~2 of \texttt{ARR-2026-223XBWQ8PQ8Z2RDS}. Every row previously marked \emph{open} or \emph{external} in v1 is now proved in full in this manuscript, machine-checked in standalone zero-Mathlib Lean~4.36.0, and cross-checked with exact zero-floating-point rational arithmetic.}
+\label{tab:status}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Claim / Component & v1 Status & v2 Status & Lean~4.36.0 / Section \\
+\midrule
+Walsh--Hadamard diagonalization \& PSD of $K_{a,b}$ & External \cite{Eriksson2026Weight} & \textbf{Proved (self-contained)} & \texttt{K\_ising\_walsh\_decomp}, \S\ref{sec:model} \\
+Generic real-to-complex form reduction & Proved (unprinted) & \textbf{Proved in full} & \texttt{complexQuad\_eq}, \S\ref{sec:complex} \\
+Bond assembly bijection \& weight splitting & Proved (unprinted) & \textbf{Proved (open BCs)} & \texttt{gibbsW\_joinBond}, \S\ref{sec:bond} \\
+Bond reflected Gibbs sum \& Gram positivity & Proved ($\beta\ge 0$) & \textbf{Proved (all $L,m$)} & \texttt{bondMeasPairing\_gram\_psd}, \S\ref{sec:bond} \\
+Site assembly bijection (fibred product) & \emph{Open} & \textbf{Closed \& proved} & \texttt{splitSite\_joinSite}, \S\ref{sec:site} \\
+Site weight identity (shared slice $1/w(\sigma)$) & \emph{Open} & \textbf{Closed \& proved} & \texttt{gibbsW\_joinSite\_mul}, \S\ref{sec:site} \\
+Site form $=$ reflected Gibbs sum (all $\beta\in\R$) & \emph{Open} & \textbf{Closed \& proved} & \texttt{siteMeasPairing\_gram\_psd\_all\_beta}, \S\ref{sec:site} \\
+Right inverse $J_m$ \& necessity of $\beta\ge 0$ ($L\ge 1$) & \emph{Open} & \textbf{Closed (all $L\ge 1, m\ge 0$)} & \texttt{bond\_os\_iff}, \S\ref{sec:bond} \\
+OS null quotient, $\dim\mathcal{H}$, $\Ttilde$ self-adjointness & \emph{Open} & \textbf{Closed \& proved} & \texttt{transferOp\_selfAdjoint}, \S\ref{sec:os} \\
+Shift-transfer intertwining \& OS Cauchy--Schwarz & \emph{Not in v1} & \textbf{Proved (all $\beta\in\R$)} & \texttt{os\_cauchy\_schwarz}, \S\ref{sec:os} \\
+Periodic boundary counterexample \& $K\otimes K$ bridge & \emph{Implicit} & \textbf{Proved in full} & \texttt{bondPerPairing\_psd}, \S\ref{sec:periodic} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Explicit non-claims and physical scope.}
+Everything in this work concerns finite-volume one-dimensional temporal chains of finite spin slices $\Om = \{0,1\}^L$ ($|\Om| = 2^L$) with fixed spatial extent $L \in \N$, fixed temporal half-length $m \in \N$, strictly positive slice weight $w : \Om \to \R_{>0}$, and decoupled inter-slice Ising transfer kernel $K_{a,b}$. Nothing here establishes thermodynamic-limit uniformity in $L$ for interacting $w$, non-Abelian $SU(N)$ gauge invariance (treated separately in~\cite{Eriksson2026WilsonCylinders}), continuum scaling limits, or any result toward the four-dimensional Yang--Mills mass-gap problem~\cite{JaffeWitten2000}.
+
+\section{Model Specification and Self-Contained Spectral Theory of \texorpdfstring{$K_{a,b}$}{K\_ab}}
+\label{sec:model}
+
+\subsection{Configuration spaces, open-boundary Gibbs weights, and boundary collapse}
+
+Fix a spatial width $L \in \N$ and let $\Om := \{0,1\}^L$ be the finite slice configuration space ($|\Om| = 2^L$; when $L=0$, $\Omega_0$ consists of the unique empty tuple). Let $w : \Om \to \R_{>0}$ be an arbitrary strictly positive \emph{slice source weight}. Note that $w(\sigma)$ may encode arbitrary intra-slice spatial interactions, external magnetic fields, or multi-spin potentials, as long as $w(\sigma) > 0$ for every $\sigma \in \Om$.
+
+\begin{definition}[Coupled $\Z_2^L$ inter-slice kernel]
+\label{def:kernel}
+For parameters $a, b \in \R$, define the symmetric inter-slice transfer kernel $K_{a,b} : \Om \times \Om \to \R$ by
+\begin{equation}
+\label{eq:kernel}
+K_{a,b}(\sigma, \tau) := \prod_{j=1}^L K_1(\sigma_j, \tau_j), \qquad
+K_1(s, t) := \begin{cases} a & \text{if } s = t,\\ b & \text{if } s \neq t, \end{cases}
+\end{equation}
+with the empty product equal to $1$ when $L = 0$. The physical ferromagnetic/antiferromagnetic Ising specialization sets $a = e^\beta > 0$ and $b = e^{-\beta} > 0$ for $\beta \in \R$, so that $K_{e^\beta, e^{-\beta}}(\sigma, \tau) = \exp\!\bigl(\beta \sum_{j=1}^L (-1)^{\sigma_j \oplus \tau_j}\bigr)$, $a + b = 2\cosh\beta > 0$, $a - b = 2\sinh\beta$, and $\beta \ge 0 \iff a \ge b$.
+\end{definition}
+
+Separating the algebraic parameters $(a,b)$ from the transcendental specialization $(e^\beta, e^{-\beta})$ allows every algebraic, combinatorial, spectral, and OS-reconstruction theorem to be proved over any ordered field (in particular $\Q$ in standalone Lean~4.36.0 and $\R$ in analysis), with the Ising specialization obtained by substituting $a = e^\beta, b = e^{-\beta}$.
+
+\begin{definition}[Open-boundary Gibbs weight and half-chain observables]
+\label{def:gibbs}
+For any temporal length $N \ge 1$, a \emph{path} is a tuple $X = (X_0, X_1, \dots, X_{N-1}) \in \Om^N$. Given any symmetric kernel $K : \Om \times \Om \to \R$ ($K(\sigma,\tau) = K(\tau,\sigma)$) and slice weight $w : \Om \to \R_{>0}$, the \emph{open temporal boundary Gibbs weight} of $X \in \Om^N$ is
+\begin{equation}
+\label{eq:gibbsW}
+W_N(X) := \left(\prod_{t=0}^{N-1} w(X_t)\right) \left(\prod_{t=0}^{N-2} K(X_t, X_{t+1})\right),
+\end{equation}
+with the empty bond product equal to $1$ when $N=1$. Note explicitly that there is \emph{no} wrap-around bond $K(X_{N-1}, X_0)$ in~\eqref{eq:gibbsW}; periodic temporal boundaries are analyzed separately in Section~\ref{sec:periodic}.
+
+For any $m \in \N$, a \emph{half-chain} is a path $a = (a_0, \dots, a_m) \in \Om^{m+1}$ of $m+1$ slices, with boundary slice $a_m$ adjacent to the reflection plane. Let $\mathcal{A}_m := \C^{\Om^{m+1}}$ be the $2^{L(m+1)}$-dimensional complex vector space of half-chain observables $F : \Om^{m+1} \to \C$.
+\end{definition}
+
+\begin{definition}[Boundary collapse operator $\Phi_m$]
+\label{def:collapse}
+For $m \in \N$, the \emph{boundary collapse} $\Phi_m : \mathcal{A}_m \to \C^{\Om}$ is the $\C$-linear map defined for every $F \in \mathcal{A}_m$ and boundary slice $\sigma \in \Om$ by summing out the $m$ interior slices:
+\begin{align}
+\label{eq:collapse}
+(\Phi_m F)(\sigma) &:= \sum_{\substack{a \in \Om^{m+1} \\ a_m = \sigma}} W_{m+1}(a)\, F(a) \nonumber\\
+&= \sum_{(a_0,\dots,a_{m-1}) \in \Om^m} W_{m+1}(a_0,\dots,a_{m-1},\sigma)\, F(a_0,\dots,a_{m-1},\sigma).
+\end{align}
+\end{definition}
+
+For $m = 0$, the interior sum is empty and $(\Phi_0 F)(\sigma) = w(\sigma)\,F((\sigma))$. By direct termwise linearity, $\Phi_m(\sum_{i=1}^k c_i F_i) = \sum_{i=1}^k c_i \Phi_m F_i$ for all $c_i \in \C$ and $F_i \in \mathcal{A}_m$ (Lean: \texttt{collapse\_sum}).
+
+\subsection{Self-contained Walsh--Hadamard spectral theorem for \texorpdfstring{$K_{a,b}$}{K\_ab}}
+
+To remove all dependence on external companion papers~\cite{Eriksson2026Weight}, we establish the complete spectral theory of $K_{a,b}$ directly via the Walsh--Hadamard characters on $\Om = \{0,1\}^L$. For $S, \sigma \in \Om$, define the character
+\begin{equation}
+\chi_S(\sigma) := \prod_{j=1}^L (-1)^{S_j \sigma_j} \in \{-1, +1\},
+\qquad
+\lambda_S(a, b) := (a + b)^{L - |S|} (a - b)^{|S|},
+\end{equation}
+where $|S| := \sum_{j=1}^L S_j \in \{0,\dots,L\}$ is the Hamming weight of $S$.
+
+\begin{theorem}[Walsh--Hadamard spectral decomposition and orthogonality]
+\label{thm:walsh}
+For every $L \in \N$, every $a, b \in \R$, and all $S, T, \sigma, \tau \in \Om$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Orthogonality:} $\sum_{\sigma \in \Om} \chi_S(\sigma)\chi_T(\sigma) = 2^L \delta_{S,T}$.
+\item \emph{Spectral decomposition:}
+\begin{equation}
+\label{eq:walsh-decomp}
+2^L K_{a,b}(\sigma, \tau) = \sum_{S \in \Om} \lambda_S(a, b)\,\chi_S(\sigma)\chi_S(\tau).
+\end{equation}
+\item \emph{Exact eigenfunctions:} $\sum_{\tau \in \Om} K_{a,b}(\sigma, \tau)\,\chi_S(\tau) = \lambda_S(a, b)\,\chi_S(\sigma)$, so the eigenvalues of $K_{a,b}$ are precisely $\{\lambda_S(a,b) : S \in \Om\}$, with $\lambda_k = (a+b)^{L-k}(a-b)^k$ appearing with multiplicity $\binom{L}{k}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We proceed by induction on $L$. For $L=0$, $\Omega_0 = \{\emptyset\}$, $\chi_\emptyset(\emptyset) = 1$, $K_{a,b}(\emptyset,\emptyset) = 1$, and $\lambda_\emptyset(a,b) = 1$, so (a) and (b) hold trivially. For the inductive step $L \to L+1$, split $\Omega_{L+1} = (\{0\}\times \Om) \sqcup (\{1\}\times \Om)$. For (a), write $(s, S)$ and $(t, T)$ in $\Omega_{L+1}$; summing over $(x, \sigma) \in \Omega_{L+1}$ yields
+\[
+\bigl(1 + (-1)^{s+t}\bigr) \sum_{\sigma \in \Om} \chi_S(\sigma)\chi_T(\sigma)
+= 2\,\delta_{s,t}\cdot 2^L \delta_{S,T} = 2^{L+1}\delta_{(s,S),(t,T)}.
+\]
+For (b), write $(s,\sigma), (t,\tau) \in \Omega_{L+1}$ and note the single-site identity
+\begin{equation}
+\label{eq:single-site}
+2 K_1(s, t) = (a + b)\cdot 1\cdot 1 + (a - b)\cdot (-1)^s (-1)^t,
+\end{equation}
+since $s=t$ gives $(a+b)+(a-b)=2a$ and $s\neq t$ gives $(a+b)-(a-b)=2b$. Splitting the sum over $(r,S) \in \Omega_{L+1}$ into $r=0$ and $r=1$ and applying the inductive hypothesis gives
+\begin{align*}
+&\sum_{(r,S)\in\Omega_{L+1}} \lambda_{(r,S)}(a,b)\,\chi_{(r,S)}(s,\sigma)\chi_{(r,S)}(t,\tau) \\
+&\qquad= \bigl[(a+b) + (-1)^s(-1)^t(a-b)\bigr] \sum_{S\in\Om} \lambda_S(a,b)\chi_S(\sigma)\chi_S(\tau) \\
+&\qquad= 2 K_1(s,t)\cdot 2^L K_{a,b}(\sigma,\tau) = 2^{L+1} K_{a,b}((s,\sigma),(t,\tau)).
+\end{align*}
+Part~(c) follows immediately by multiplying~\eqref{eq:walsh-decomp} by $\chi_S(\tau)$, summing over $\tau \in \Om$, applying~(a), and dividing by $2^L > 0$.
+\end{proof}
+
+\begin{theorem}[Exact PSD threshold and extreme eigenvalues of $K_{a,b}$]
+\label{thm:psd-min}
+Let $L \in \N$ and $a, b \in \R$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Quadratic-form identity and sufficiency:} For every $v : \Om \to \R$,
+\begin{equation}
+\label{eq:quad-walsh}
+2^L \sum_{\sigma,\tau\in\Om} v(\sigma)\,K_{a,b}(\sigma,\tau)\,v(\tau)
+= \sum_{S\in\Om} \lambda_S(a,b) \left(\sum_{\sigma\in\Om} \chi_S(\sigma)\,v(\sigma)\right)^2.
+\end{equation}
+Hence if $a + b \ge 0$ and $a \ge b$, then $K_{a,b}$ is positive semidefinite; if $a + b > 0$ and $a > b$, then $K_{a,b}$ is strictly positive definite.
+\item \emph{Exact minimum eigenvalue for ferromagnetic coupling ($0 \le b \le a$):} For every $S \in \Om$, $(a-b)^L \le \lambda_S(a,b)$, attained at $S = (1,\dots,1)$ (multiplicity $1$ if $a > b$, and multiplicity $2^L - 1$ when $a = b > 0$ and $L \ge 1$).
+\item \emph{Exact minimum eigenvalue for antiferromagnetic coupling ($0 < a < b$, $L \ge 1$):} For every $S \in \Om$,
+\begin{equation}
+\label{eq:lambda-min-neg}
+\lambda_{\min}(K_{a,b}) = (a - b)(a + b)^{L-1} \le \lambda_S(a,b),
+\end{equation}
+attained on the $L$ single-site parity characters $\chi_{e_r}$ ($|S|=1$, multiplicity $L$). In particular, for $e_0 := (1,0,\dots,0) \in \Omega_L$ ($L\ge 1$),
+\begin{equation}
+\label{eq:e0-quad}
+\sum_{\sigma,\tau\in\Om} \chi_{e_0}(\sigma)\,K_{a,b}(\sigma,\tau)\,\chi_{e_0}(\tau)
+= 2^L (a - b)(a + b)^{L-1} < 0.
+\end{equation}
+In the Ising specialization $(a,b) = (e^\beta, e^{-\beta})$, $\lambda_{\min}(K) = 2^L(\cosh\beta)^{L-1}\sinh\beta < 0$ for $\beta < 0$ (which equals $e^\beta - e^{-\beta}$ at $L=1$), and $\lambda_{\min}(K) = (2\sinh\beta)^L \ge 0$ for $\beta \ge 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) substitutes~\eqref{eq:walsh-decomp} into the double sum and interchanges the finite sums; when $a+b \ge 0$ and $a \ge b$, every factor in $\lambda_S(a,b) = (a+b)^{L-|S|}(a-b)^{|S|}$ is non-negative (strictly positive when $a+b>0$ and $a>b$, where invertibility of the Walsh transform ensures vanishing of the quadratic form implies $v \equiv 0$). Part~(b) follows from $0 \le a - b \le a + b$ (since $(a+b)-(a-b) = 2b \ge 0$). For~(c), when $0 < a < b$, we have $-(a+b) < a-b < 0 < a+b$, so $|\lambda_T(a,b)| \le (a+b)^{M}$ for every $T \in \Omega_M$ by induction on $M$. Now induct on $L \ge 1$ writing $S = (s, T)$: if $s=0$, $\lambda_{(0,T)} = (a+b)\lambda_T \ge (a+b)(a-b)(a+b)^{L-2} = (a-b)(a+b)^{L-1}$ by the inductive hypothesis (with base case $L=1$: $a+b > a-b$); if $s=1$, then $a-b < 0$ and $\lambda_T \le (a+b)^{L-1}$ imply $\lambda_{(1,T)} = (a-b)\lambda_T \ge (a-b)(a+b)^{L-1}$. Equation~\eqref{eq:e0-quad} follows from Theorem~\ref{thm:walsh}(a,c) applied to $S = e_0$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Exact rational Walsh--Hadamard extreme eigenvalues $\lambda_{\min}(K_{a,b})$, $\lambda_{\max}(K_{a,b})$, minimum-eigenvalue multiplicity, and rank across $L=0,\dots,4$ at three rational couplings ($ab=1$, corresponding to $\beta \in \{-\ln(3/2),\, 0,\, \ln(3/2)\}$), verified by Suite~1 of \texttt{exact\_verify.py} with zero floating-point arithmetic.}
+\label{tab:walsh}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$L$ & $(a, b)$ & $\lambda_{\min}(K_{a,b})$ & $\lambda_{\max}(K_{a,b})$ & $\mathrm{mult}(\lambda_{\min})$ & $\mathrm{rank}(K_{a,b})$ & PSD? \\
+\midrule
+$0$ & $(2/3, 3/2)$ & $1$ & $1$ & $1$ & $1$ & Yes \\
+$1$ & $(2/3, 3/2)$ & $-5/6$ & $13/6$ & $1$ & $2$ & No \\
+$1$ & $(1, 1)$ & $0$ & $2$ & $1$ & $1$ & Yes \\
+$1$ & $(3/2, 2/3)$ & $5/6$ & $13/6$ & $1$ & $2$ & Yes \\
+$2$ & $(2/3, 3/2)$ & $-65/36$ & $169/36$ & $2$ & $4$ & No \\
+$2$ & $(1, 1)$ & $0$ & $4$ & $3$ & $1$ & Yes \\
+$2$ & $(3/2, 2/3)$ & $25/36$ & $169/36$ & $1$ & $4$ & Yes \\
+$3$ & $(2/3, 3/2)$ & $-845/216$ & $2197/216$ & $3$ & $8$ & No \\
+$3$ & $(1, 1)$ & $0$ & $8$ & $7$ & $1$ & Yes \\
+$3$ & $(3/2, 2/3)$ & $125/216$ & $2197/216$ & $1$ & $8$ & Yes \\
+$4$ & $(2/3, 3/2)$ & $-10985/1296$ & $28561/1296$ & $4$ & $16$ & No \\
+$4$ & $(1, 1)$ & $0$ & $16$ & $15$ & $1$ & Yes \\
+$4$ & $(3/2, 2/3)$ & $625/1296$ & $28561/1296$ & $1$ & $16$ & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Generic Real-to-Complex Quadratic Form Reduction}
+\label{sec:complex}
+
+Complex observables enter Osterwalder--Schrader positivity through sesquilinear forms. The passage from real symmetric kernels to complex Hermitian forms requires \emph{only} symmetry of the kernel and is completely independent of the underlying index set.
+
+\begin{lemma}[Complexification of real symmetric forms]
+\label{lem:complex}
+Let $\mathcal{I}$ be any finite index set, let $K : \mathcal{I} \times \mathcal{I} \to \R$ be symmetric ($K_{xy} = K_{yx}$), and let $z : \mathcal{I} \to \C$ with $z_x = u_x + i v_x$ ($u_x, v_x \in \R$). Then the complex sum $Q_K(z) := \sum_{x,y \in \mathcal{I}} \overline{z_x}\, K_{xy}\, z_y$ satisfies $\operatorname{Im} Q_K(z) = 0$ and
+\begin{equation}
+\label{eq:complex-quad}
+Q_K(z) = \sum_{x,y\in\mathcal{I}} K_{xy} u_x u_y + \sum_{x,y\in\mathcal{I}} K_{xy} v_x v_y \;\in\; \R \subset \C.
+\end{equation}
+In particular, if $K$ is real positive semidefinite, then $\operatorname{Im} Q_K(z) = 0$ and $\operatorname{Re} Q_K(z) \ge 0$ for every $z : \mathcal{I} \to \C$.
+\end{lemma}
+
+\begin{proof}
+Expanding $\overline{z_x} z_y = (u_x u_y + v_x v_y) + i(u_x v_y - v_x u_y)$ gives
+\[
+\operatorname{Im} Q_K(z) = \sum_{x,y\in\mathcal{I}} A_{xy}, \qquad A_{xy} := K_{xy}(u_x v_y - v_x u_y).
+\]
+By symmetry $K_{xy} = K_{yx}$, we have $A_{xy} = -A_{yx}$. Interchanging the summation indices gives $\sum_{x,y} A_{xy} = \sum_{x,y} A_{yx} = -\sum_{x,y} A_{xy}$, hence $2\operatorname{Im} Q_K(z) = 0$ and $\operatorname{Im} Q_K(z) = 0$. The real part is immediately~\eqref{eq:complex-quad}, which is a sum of two non-negative real quadratic forms whenever $K$ is real PSD.
+\end{proof}
+
+\section{Bond Reflection Positivity and Exact Coupling Sharpness}
+\label{sec:bond}
+
+\subsection{The bond-reflection bridge on \texorpdfstring{$2m+2$}{2m+2} slices}
+
+Fix $L, m \in \N$. Consider whole paths $X = (X_0, \dots, X_{2m+1}) \in \Om^{2m+2}$ of even temporal length $2m+2$, with the reflection plane cutting the central bond between slices $m$ and $m+1$. Define the past-half projection, reversed future-half projection, global bond-reflection involution, and half-pair assembly map by
+\begin{align}
+\operatorname{past}_B(X)_t &:= X_t, \qquad \operatorname{rev}_B(X)_t := X_{2m+1-t} \qquad (0 \le t \le m),\\
+\Theta_B(X)_t &:= X_{2m+1-t} \qquad (0 \le t \le 2m+1),\\
+\operatorname{join}_B(a, b) &:= (a_0, \dots, a_m, b_m, \dots, b_0) \in \Om^{2m+2} \qquad (a, b \in \Om^{m+1}).
+\end{align}
+Observe that $\operatorname{rev}_B(X) = \operatorname{past}_B(\Theta_B X)$, $\Theta_B \circ \Theta_B = \mathrm{id}$, and $(\operatorname{past}_B, \operatorname{rev}_B)$ is the two-sided inverse of $\operatorname{join}_B : \Om^{m+1} \times \Om^{m+1} \xrightarrow{\sim} \Om^{2m+2}$ (Lean: \texttt{joinBond\_pastBond\_revBond}, \texttt{thetaBond\_involutive}).
+
+\begin{definition}[Unfactored bond-reflected Gibbs-measure pairing]
+\label{def:bond-pairing}
+For any symmetric kernel $K$, slice weight $w > 0$, and complex half-chain observables $F, G \in \mathcal{A}_m$, define the unnormalized bond-reflected Gibbs pairing on $\Om^{2m+2}$ by
+\begin{equation}
+\label{eq:bond-meas}
+\Bmeas(F, G) := \sum_{X \in \Om^{2m+2}} \overline{F(\operatorname{past}_B(X))}\, G(\operatorname{rev}_B(X))\, W_{2m+2}(X) \;\in\; \C.
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Bond weight factorization and reflection invariance]
+\label{lem:bond-weight}
+For every symmetric kernel $K : \Om \times \Om \to \R$ ($K(\sigma,\tau) = K(\tau,\sigma)$), every slice weight $w : \Om \to \R$, and all $a, b \in \Om^{m+1}$,
+\begin{equation}
+\label{eq:bond-weight}
+W_{2m+2}(\operatorname{join}_B(a, b)) = W_{m+1}(a)\, K(a_m, b_m)\, W_{m+1}(b),
+\end{equation}
+and consequently $W_{2m+2}(\Theta_B X) = W_{2m+2}(X)$ for all $X \in \Om^{2m+2}$.
+\end{lemma}
+
+\begin{proof}
+In the open-boundary product~\eqref{eq:gibbsW} for $X = (a_0,\dots,a_m,b_m,\dots,b_0)$, the $2m+2$ slice weights split into $\prod_{t=0}^m w(a_t)$ and $\prod_{t=0}^m w(b_t)$, while the $2m+1$ bond factors split into: (i)~the $m$ past bonds $\prod_{t=0}^{m-1} K(a_t, a_{t+1})$; (ii)~the single crossing bond $K(a_m, b_m)$; and (iii)~the $m$ reversed future bonds $\prod_{t=0}^{m-1} K(b_{m-t}, b_{m-1-t})$. By symmetry $K(\sigma,\tau)=K(\tau,\sigma)$, the reversed future product equals $\prod_{u=0}^{m-1} K(b_u, b_{u+1})$, yielding~\eqref{eq:bond-weight} (Lean: \texttt{gibbsW\_joinBond}). Applying~\eqref{eq:bond-weight} to $\Theta_B(\operatorname{join}_B(a,b)) = \operatorname{join}_B(b,a)$ and using $K(b_m, a_m) = K(a_m, b_m)$ gives $W_{2m+2}(\Theta_B X) = W_{2m+2}(X)$ (Lean: \texttt{gibbsW\_thetaBond}).
+\end{proof}
+
+\begin{theorem}[Bond collapse bridge and Hermitian Gram positivity]
+\label{thm:bond-rp}
+Let $L, m \in \N$, let $w : \Om \to \R_{>0}$, and let $K : \Om \times \Om \to \R$ be symmetric.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Collapse identity:} For all $F, G \in \mathcal{A}_m$,
+\begin{equation}
+\label{eq:bond-collapse}
+\Bmeas(F, G) = \sum_{\sigma,\tau \in \Om} \overline{(\Phi_m F)(\sigma)}\, K(\sigma,\tau)\, (\Phi_m G)(\tau).
+\end{equation}
+\item \emph{Gram identity:} For any finite family $F_1,\dots,F_k \in \mathcal{A}_m$ and scalars $c_1,\dots,c_k \in \C$,
+\begin{equation}
+\label{eq:bond-gram}
+\sum_{i,j=1}^k \overline{c_i}\, c_j\, \Bmeas(F_i, F_j) = \Bmeas\!\left(\sum_{i=1}^k c_i F_i,\, \sum_{j=1}^k c_j F_j\right).
+\end{equation}
+\item \emph{Bond OS reflection positivity:} If $K = K_{a,b}$ with $a + b \ge 0$ and $a \ge b$ (in particular $a = e^\beta, b = e^{-\beta}$ with $\beta \ge 0$), then the Hermitian Gram sum~\eqref{eq:bond-gram} satisfies $\operatorname{Im} = 0$ and $\operatorname{Re} \ge 0$. Dividing by the strictly positive partition function $Z_{2m+2} = \sum_{X} W_{2m+2}(X) > 0$ (when $a,b > 0$) preserves non-negativity.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Using the bijection $\operatorname{join}_B : \Om^{m+1}\times\Om^{m+1} \xrightarrow{\sim} \Om^{2m+2}$ and Lemma~\ref{lem:bond-weight}, we reindex~\eqref{eq:bond-meas} by $(a,b)$ and group each half by its boundary slice $a_m = \sigma$, $b_m = \tau$:
+\begin{align*}
+\Bmeas(F,G) &= \sum_{a,b \in \Om^{m+1}} \overline{F(a)}\, G(b)\, W_{m+1}(a)\, K(a_m, b_m)\, W_{m+1}(b) \\
+&= \sum_{\sigma,\tau \in \Om} \left(\sum_{a : a_m=\sigma} W_{m+1}(a)\overline{F(a)}\right) K(\sigma,\tau) \left(\sum_{b : b_m=\tau} W_{m+1}(b) G(b)\right) \\
+&= \sum_{\sigma,\tau\in\Om} \overline{(\Phi_m F)(\sigma)}\, K(\sigma,\tau)\, (\Phi_m G)(\tau),
+\end{align*}
+since $W_{m+1}(a) \in \R$ commutes with complex conjugation (Lean: \texttt{bondMeasPairing\_eq\_collapse}). Part~(b) follows directly by sesquilinearity of the summand in~\eqref{eq:bond-meas} and finite sum exchange (Lean: \texttt{bondMeasPairing\_gram\_eq}). Part~(c) combines~(a)--(b) with Lemma~\ref{lem:complex} and Theorem~\ref{thm:psd-min}(a) (Lean: \texttt{bondMeasPairing\_gram\_psd}).
+\end{proof}
+
+\subsection{Universal surjectivity of \texorpdfstring{$\Phi_m$}{Phi\_m} and sharpness of \texorpdfstring{$\beta \ge 0$}{beta >= 0} for all \texorpdfstring{$L \ge 1, m \ge 0$}{L >= 1, m >= 0}}
+
+Version~1 left necessity of $\beta \ge 0$ open even at $m = 0$. We now prove a stronger universal result: $\Phi_m$ admits an explicit right inverse $J_m$ for \emph{every} $L, m \in \N$, which immediately yields an exact sharpness witness for \emph{every} $L \ge 1$, $m \ge 0$, and $w > 0$.
+
+\begin{definition}[Pinned-interior right inverse $J_m$]
+\label{def:pinned-lift}
+Let $\mathbf{0} := (0,\dots,0) \in \Om$ be the all-zeros slice. Suppose $w(\sigma) > 0$ and $K(\sigma,\tau) > 0$ for all $\sigma,\tau \in \Om$, so that $W_{m+1}(a) > 0$ for every $a \in \Om^{m+1}$. Define the linear map $J_m : \C^{\Om} \to \mathcal{A}_m$ by
+\begin{equation}
+\label{eq:pinned-lift}
+(J_m v)(a_0,\dots,a_m) := \begin{cases}
+\dfrac{v(a_m)}{W_{m+1}(\mathbf{0},\dots,\mathbf{0}, a_m)} & \text{if } a_0 = a_1 = \dots = a_{m-1} = \mathbf{0},\\[8pt]
+0 & \text{otherwise.}
+\end{cases}
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Exact surjectivity of boundary collapse]
+\label{lem:surj}
+For every $L, m \in \N$, strictly positive $w, K$, and every boundary vector $v \in \C^{\Om}$, we have $\Phi_m(J_m v) = v$. In particular, $\operatorname{rank}(\Phi_m) = 2^L$ and $\dim\ker(\Phi_m) = 2^{L(m+1)} - 2^L$.
+\end{lemma}
+
+\begin{proof}
+Fix $\sigma \in \Om$. In the defining sum~\eqref{eq:collapse} for $(\Phi_m(J_m v))(\sigma)$, every term with $(a_0,\dots,a_{m-1}) \neq (\mathbf{0},\dots,\mathbf{0})$ vanishes by~\eqref{eq:pinned-lift}. The unique surviving term is $W_{m+1}(\mathbf{0},\dots,\mathbf{0},\sigma)\cdot v(\sigma)/W_{m+1}(\mathbf{0},\dots,\mathbf{0},\sigma) = v(\sigma)$ (Lean: \texttt{collapse\_pinnedLift}).
+\end{proof}
+
+\begin{theorem}[Universal sharpness of bond reflection positivity for all $L \ge 1, m \ge 0$]
+\label{thm:sharpness}
+Let $L \ge 1$, $m \ge 0$, $w : \Om \to \R_{>0}$, and $a, b > 0$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Antiferromagnetic witness:} If $0 < a < b$, then the real observable $F^*_{L,m} := J_m(\chi_{e_0}) \in \mathcal{A}_m$ satisfies the exact identity
+\begin{equation}
+\label{eq:neg-witness}
+\Bmeas(F^*_{L,m}, F^*_{L,m}) = 2^L (a - b)(a + b)^{L-1} < 0.
+\end{equation}
+In the Ising specialization $(a,b) = (e^\beta, e^{-\beta})$ with $\beta < 0$, $\Bmeas(F^*_{L,m}, F^*_{L,m}) = 4^L(\cosh\beta)^{L-1}\sinh\beta < 0$, independent of $m$ and $w$.
+\item \emph{Exact necessity and sufficiency:} Bond reflection positivity $\Bmeas(F, F) \in \R_{\ge 0}$ holds for all $F \in \mathcal{A}_m$ if and only if $a \ge b$ (equivalently $\beta \ge 0$). When $L = 0$, $K_{a,b} \equiv 1$ and bond reflection positivity holds for all $a, b \in \R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:surj}, $\Phi_m(F^*_{L,m}) = \chi_{e_0}$. Substituting into Theorem~\ref{thm:bond-rp}(a) and applying Theorem~\ref{thm:psd-min}(c) yields~\eqref{eq:neg-witness} (Lean: \texttt{bondMeasPairing\_neg\_witness}). Combining this negative witness with Theorem~\ref{thm:bond-rp}(c) proves the equivalence in~(b) (Lean: \texttt{bond\_os\_iff}).
+\end{proof}
+
+\begin{remark}[Analytic resolution of Version~1 Gate~C]
+At $(L=1, m=0, w \equiv 1)$, the $2\times 2$ bond pairing matrix equals $K_{a,b}$ itself, whose exact minimum eigenvalue for $\beta < 0$ is $a - b = e^\beta - e^{-\beta} = 2\sinh\beta < 0$ by Theorem~\ref{thm:psd-min}(c), matching Version~1's numerical Gate~C analytically without floating-point approximation.
+\end{remark}
+
+\section{Closing the Site-Reflection Bridge: Universal All-\texorpdfstring{$\beta$}{beta} Positivity}
+\label{sec:site}
+
+We now close the central open problem of Version~1: identifying the site-reflection form with the unnormalized Gibbs sum over paths of odd temporal length $2m+1$.
+
+Fix $L, m \in \N$. Consider paths $X = (X_0,\dots,X_{2m}) \in \Om^{2m+1}$ of length $2m+1$, with the reflection plane passing \emph{through} the middle slice $X_m$. Define the past-half projection, reversed future-half projection, and global site-reflection involution by
+\begin{align}
+\operatorname{past}_S(X)_t &:= X_t, \qquad \operatorname{rev}_S(X)_t := X_{2m-t} \qquad (0 \le t \le m),\\
+\Theta_S(X)_t &:= X_{2m-t} \qquad (0 \le t \le 2m).
+\end{align}
+Crucially, $\operatorname{past}_S(X)_m = X_m = \operatorname{rev}_S(X)_m$: the two halves \emph{share} their boundary slice.
+
+\begin{definition}[Fibred half-pair space and unfactored site Gibbs pairing]
+\label{def:site-pairing}
+Define the fibred product of half-chains over the shared boundary slice,
+\begin{equation}
+\mathcal{F}_{L,m} := \{(a, b) \in \Om^{m+1} \times \Om^{m+1} : a_m = b_m\},
+\end{equation}
+and the site assembly map $\operatorname{join}_S : \mathcal{F}_{L,m} \to \Om^{2m+1}$ by
+\begin{equation}
+\operatorname{join}_S(a, b) := (a_0, \dots, a_{m-1}, a_m, b_{m-1}, \dots, b_0) \in \Om^{2m+1}.
+\end{equation}
+For any symmetric kernel $K$, slice weight $w > 0$, and $F, G \in \mathcal{A}_m$, define the unfactored site-reflected Gibbs-measure pairing on $\Om^{2m+1}$ by
+\begin{equation}
+\label{eq:site-meas}
+\Smeas(F, G) := \sum_{X \in \Om^{2m+1}} \overline{F(\operatorname{past}_S(X))}\, G(\operatorname{rev}_S(X))\, W_{2m+1}(X) \;\in\; \C.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Site assembly bijection and exact shared-slice weight identity]
+\label{thm:site-bridge}
+Let $L, m \in \N$, let $K : \Om \times \Om \to \R$ be symmetric, and let $w : \Om \to \R_{>0}$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Fibred-product bijection:} The map $\operatorname{join}_S : \mathcal{F}_{L,m} \to \Om^{2m+1}$ is a bijection with two-sided inverse $\operatorname{split}_S(X) := (\operatorname{past}_S(X), \operatorname{rev}_S(X))$, and $\Theta_S = \operatorname{join}_S \circ \operatorname{swap} \circ \operatorname{split}_S$ satisfies $\Theta_S^2 = \mathrm{id}$.
+\item \emph{Exact weight identity:} For every $(a, b) \in \mathcal{F}_{L,m}$ with shared boundary slice $\sigma := a_m = b_m$,
+\begin{align}
+\label{eq:site-weight}
+W_{2m+1}(\operatorname{join}_S(a, b)) \cdot w(\sigma) &= W_{m+1}(a) \cdot W_{m+1}(b), \nonumber\\
+W_{2m+1}(\operatorname{join}_S(a, b)) &= \frac{W_{m+1}(a)\, W_{m+1}(b)}{w(\sigma)}.
+\end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), directly reading coordinates of $\operatorname{join}_S(a,b) = (a_0,\dots,a_{m-1},a_m,b_{m-1},\dots,b_0)$ shows $\operatorname{past}_S(\operatorname{join}_S(a,b)) = (a_0,\dots,a_m) = a$ and $\operatorname{rev}_S(\operatorname{join}_S(a,b)) = (b_0,\dots,b_{m-1},a_m) = b$ (since $a_m = b_m$). Conversely, for any $X \in \Om^{2m+1}$, $\operatorname{join}_S(\operatorname{past}_S(X), \operatorname{rev}_S(X)) = (X_0,\dots,X_{m-1},X_m,X_{m+1},\dots,X_{2m}) = X$ (Lean: \texttt{splitSite\_joinSite}, \texttt{joinSite\_splitSite}, \texttt{thetaSite\_involutive}).
+
+For~(b), the slice weights in $W_{2m+1}(\operatorname{join}_S(a,b))$ are $(\prod_{t=0}^{m-1} w(a_t))\, w(\sigma)\, (\prod_{t=0}^{m-1} w(b_t))$; multiplying by $w(\sigma)$ restores the second copy of $w(\sigma)$ present in $W_{m+1}(a) W_{m+1}(b)$. Meanwhile, the $2m$ bonds in $\operatorname{join}_S(a,b)$ split cleanly into the $m$ past bonds $\prod_{t=0}^{m-1} K(a_t, a_{t+1})$ (ending at $a_m = \sigma$) and the $m$ reversed future bonds $K(\sigma, b_{m-1})\prod_{t=0}^{m-2} K(b_{m-1-t}, b_{m-2-t})$. Using symmetry $K(\rho,\tau) = K(\tau,\rho)$ and $\sigma = b_m$, the future bond product equals $\prod_{u=0}^{m-1} K(b_u, b_{u+1})$. Dividing by $w(\sigma) > 0$ (never exploiting $0/0$) yields~\eqref{eq:site-weight} (Lean: \texttt{gibbsW\_joinSite\_mul}).
+\end{proof}
+
+\begin{theorem}[Site collapse bridge and universal all-$\beta$ Hermitian Gram positivity]
+\label{thm:site-rp}
+Let $L, m \in \N$, let $w : \Om \to \R_{>0}$, and let $K : \Om \times \Om \to \R$ be \emph{any} real symmetric kernel (in particular $K_{a,b}$ for any $a,b \in \R$, including antiferromagnetic $\beta < 0$). Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Site collapse identity on the Gibbs measure:} For all $F, G \in \mathcal{A}_m$,
+\begin{equation}
+\label{eq:site-collapse}
+\Smeas(F, G) = \sum_{\sigma \in \Om} \frac{\overline{(\Phi_m F)(\sigma)}\, (\Phi_m G)(\sigma)}{w(\sigma)}.
+\end{equation}
+\item \emph{Universal Gram positivity:} For any finite family $F_1,\dots,F_k \in \mathcal{A}_m$ and scalars $c_1,\dots,c_k \in \C$,
+\begin{equation}
+\label{eq:site-gram}
+\sum_{i,j=1}^k \overline{c_i}\, c_j\, \Smeas(F_i, F_j)
+= \sum_{\sigma \in \Om} \frac{\bigl|(\Phi_m H)(\sigma)\bigr|^2}{w(\sigma)} \;\in\; \R_{\ge 0} \subset \C,
+\qquad H := \sum_{i=1}^k c_i F_i.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Reindexing~\eqref{eq:site-meas} via the bijection $\operatorname{join}_S : \mathcal{F}_{L,m} \xrightarrow{\sim} \Om^{2m+1}$ of Theorem~\ref{thm:site-bridge}(a), stratifying $\mathcal{F}_{L,m}$ by the shared boundary slice $\sigma \in \Om$, and substituting~\eqref{eq:site-weight} gives
+\begin{align*}
+\Smeas(F,G) &= \sum_{\sigma \in \Om} \frac{1}{w(\sigma)} \sum_{\substack{a \in \Om^{m+1} \\ a_m = \sigma}} \sum_{\substack{b \in \Om^{m+1} \\ b_m = \sigma}} \overline{F(a)}\, G(b)\, W_{m+1}(a)\, W_{m+1}(b) \\
+&= \sum_{\sigma \in \Om} \frac{\overline{(\Phi_m F)(\sigma)}\, (\Phi_m G)(\sigma)}{w(\sigma)},
+\end{align*}
+since $W_{m+1}$ is real-valued (Lean: \texttt{siteMeasPairing\_eq\_collapse}). Sesquilinearity yields $\sum_{i,j} \overline{c_i} c_j \Smeas(F_i, F_j) = \Smeas(H, H) = \sum_\sigma |(\Phi_m H)(\sigma)|^2 / w(\sigma)$, which has imaginary part $0$ and non-negative real part because $|z|^2 \ge 0$ and $w(\sigma) > 0$ (Lean: \texttt{siteMeasPairing\_gram\_psd\_all\_beta}).
+\end{proof}
+
+\begin{remark}[Precise role of $K$ in site reflection]
+\label{rem:K-role}
+Version~1 loosely stated that ``no property of the kernel is used at all'' for site reflection. Theorem~\ref{thm:site-bridge}--\ref{thm:site-rp} makes the exact logical boundary razor-sharp: \emph{symmetry} $K(\sigma,\tau) = K(\tau,\sigma)$ (together with real-valuedness of $K$ and $w$) \emph{is} used to reverse the future half's interior bonds when bridging the unfactored $(2m+1)$-slice Gibbs sum to~\eqref{eq:site-collapse}; however, \emph{no positivity or spectral property of $K$ is ever used}, so site reflection positivity holds unconditionally for all $\beta \in \R$ (even negative or sign-indefinite symmetric kernels $K$).
+\end{remark}
+
+\section{Osterwalder--Schrader Reconstruction and Transfer-Operator Unification}
+\label{sec:os}
+
+We now close the third open program item from Version~1 by explicitly constructing the OS quotient Hilbert spaces $\mathcal{H}_{\mathrm{site}}$ and $\mathcal{H}_{\mathrm{bond}}$ and the self-adjoint transfer operator $\Ttilde$, entirely without square roots.
+
+\subsection{Null spaces, quotient Hilbert spaces, and critical \texorpdfstring{$\beta = 0$}{beta = 0} rank-1 collapse}
+
+Equip the boundary space $\C^{\Om}$ with the strictly positive-definite weighted Hermitian inner product
+\begin{equation}
+\label{eq:ipw}
+\ipw{u}{v} := \sum_{\sigma \in \Om} \frac{\overline{u(\sigma)}\, v(\sigma)}{w(\sigma)}, \qquad \|u\|_{w^{-1}}^2 := \ipw{u}{u}.
+\end{equation}
+Define the null spaces $\mathcal{N}_{\mathrm{site}} := \{F \in \mathcal{A}_m : \Smeas(F,F) = 0\}$ and (when $K_{a,b}$ is PSD) $\mathcal{N}_{\mathrm{bond}} := \{F \in \mathcal{A}_m : \Bmeas(F,F) = 0\}$.
+
+\begin{theorem}[OS quotient Hilbert spaces and critical $\beta = 0$ rank-1 collapse]
+\label{thm:os-hilbert}
+Let $L, m \in \N$, $w : \Om \to \R_{>0}$, and $a, b > 0$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Site OS Hilbert space (all $a, b > 0$, i.e.\ all $\beta \in \R$):} $\mathcal{N}_{\mathrm{site}} = \ker(\Phi_m)$, and the boundary collapse descends to a unitary isomorphism
+\[
+\mathcal{H}_{\mathrm{site}} := \mathcal{A}_m / \mathcal{N}_{\mathrm{site}} \;\xrightarrow{\;\sim\;}\; (\C^{\Om}, \ipw{\cdot}{\cdot}), \qquad \dim \mathcal{H}_{\mathrm{site}} = 2^L.
+\]
+\item \emph{Bond OS Hilbert space at strict coupling ($a > b > 0$, i.e.\ $\beta > 0$):} $\mathcal{N}_{\mathrm{bond}} = \ker(\Phi_m)$, and $\Phi_m$ induces a unitary isomorphism $\mathcal{H}_{\mathrm{bond}} := \mathcal{A}_m / \mathcal{N}_{\mathrm{bond}} \xrightarrow{\sim} (\C^{\Om}, \langle \cdot, K_{a,b}\cdot\rangle)$ of dimension $\dim \mathcal{H}_{\mathrm{bond}} = 2^L$.
+\item \emph{Critical $\beta = 0$ ($a = b > 0$) rank-1 collapse:} At $a = b$, $K_{a,a}(\sigma,\tau) = a^L$ identically and
+\begin{equation}
+\label{eq:rank1-collapse}
+\Bmeas(F, F) = a^L \left|\sum_{\sigma \in \Om} (\Phi_m F)(\sigma)\right|^2.
+\end{equation}
+Hence $\mathcal{N}_{\mathrm{bond}} = \{F \in \mathcal{A}_m : \sum_\sigma (\Phi_m F)(\sigma) = 0\}$ has codimension~$1$, so
+\begin{equation}
+\dim \mathcal{H}_{\mathrm{bond}} = \begin{cases} 2^L & \text{if } \beta > 0 \text{ (or } L = 0\text{)}, \\ 1 & \text{if } \beta = 0 \text{ and } L \ge 1. \end{cases}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), Theorem~\ref{thm:site-rp}(a) gives $\Smeas(F,F) = \|\Phi_m F\|_{w^{-1}}^2$, which vanishes iff $\Phi_m F = 0$ because $w(\sigma) > 0$ for all $\sigma$ (Lean: \texttt{site\_null\_iff\_collapse\_zero}); surjectivity of $\Phi_m$ (Lemma~\ref{lem:surj}) yields the unitary isomorphism onto $\C^{\Om}$ of dimension $2^L$. For~(b), when $a > b > 0$, Theorem~\ref{thm:walsh} and~\eqref{eq:quad-walsh} show $\lambda_S(a,b) > 0$ for all $S$, so $\Bmeas(F,F) = 0$ forces the Walsh transforms of $\operatorname{Re}(\Phi_m F)$ and $\operatorname{Im}(\Phi_m F)$ to vanish identically; Walsh inversion (Theorem~\ref{thm:walsh}(a)) then gives $\Phi_m F \equiv 0$ (Lean: \texttt{bond\_null\_strict\_beta\_iff}). For~(c), $K_{a,a}(\sigma,\tau) = a^L$ factors out of~\eqref{eq:bond-collapse}, giving~\eqref{eq:rank1-collapse} (Lean: \texttt{bond\_zero\_beta\_rank\_one}); since $\Phi_m$ is surjective, the linear functional $F \mapsto \sum_\sigma (\Phi_m F)(\sigma)$ is non-zero and its kernel has codimension~$1$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_spectral_and_hilbert_dims.pdf}
+\caption{(a)~Exact normalized minimum eigenvalue $\lambda_{\min}(K)/\lambda_{\max}(K)$ of the Ising transfer kernel $K_{e^\beta, e^{-\beta}}$ across $L = 1,\dots,4$: for all $\beta < 0$ and all $L \ge 1$, the ratio collapses universally to $\tanh\beta < 0$ (multiplicity $L$), whereas for $\beta \ge 0$ it equals $(\tanh\beta)^L \ge 0$. (b)~Reconstructed OS Hilbert-space dimensions $\dim\mathcal{H}_{\mathrm{site}} = 2^L$ (all $\beta \in \R$) versus $\dim\mathcal{H}_{\mathrm{bond}}$ ($2^L$ for $\beta > 0$, collapsing to $1$ at $\beta = 0$).}
+\label{fig:spectral}
+\end{figure}
+
+\subsection{Square-root-free transfer operator \texorpdfstring{$\Ttilde$}{T-tilde}, shift intertwining, and OS Cauchy--Schwarz}
+
+Rather than conjugating $K$ by $\sqrt{w}$ (which introduces irrational square roots), we work directly on $(\C^{\Om}, \ipw{\cdot}{\cdot})$ with the rational transfer operator $\Ttilde : \C^{\Om} \to \C^{\Om}$ defined by
+\begin{equation}
+\label{eq:Ttilde}
+(\Ttilde u)(\sigma) := w(\sigma) \sum_{\tau \in \Om} K(\sigma,\tau)\, u(\tau).
+\end{equation}
+Notice that $\Ttilde = W_0 K = W_0^{1/2}(W_0^{1/2} K W_0^{1/2})W_0^{-1/2}$ is similar to the symmetric matrix $T_w := W_0^{1/2} K W_0^{1/2}$ (where $W_0 := \mathrm{diag}(w(\sigma))$), so $\Ttilde$ has the exact same spectrum as $T_w$. Define also the \emph{one-step past shift} $U : \mathcal{A}_m \to \mathcal{A}_{m+1}$ by $(UF)(a_0,\dots,a_m,a_{m+1}) := F(a_0,\dots,a_m)$, which embeds an $(m+1)$-slice observable into an $(m+2)$-slice half-chain shifted one step away from the reflection plane.
+
+\begin{theorem}[Self-adjointness, shift-transfer intertwining, and bond-site unification]
+\label{thm:transfer}
+Let $L, m \in \N$, $w : \Om \to \R_{>0}$, and let $K : \Om \times \Om \to \R$ be any symmetric kernel.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Self-adjointness:} $\ipw{\Ttilde u}{v} = \ipw{u}{\Ttilde v}$ for all $u, v \in \C^{\Om}$.
+\item \emph{Shift-transfer intertwining:} $\Phi_{m+1}(U F) = \Ttilde(\Phi_m F)$ for every $F \in \mathcal{A}_m$.
+\item \emph{Exact bond-site unification:} For all $F, G \in \mathcal{A}_m$ and every integer $k \ge 0$ (writing $U^k : \mathcal{A}_m \to \mathcal{A}_{m+k}$),
+\begin{align}
+\label{eq:unification}
+\mathcal{S}^{\mathrm{meas}}_{L,m+k}(U^k F, U^k G) &= \ipw{\Phi_m F}{\Ttilde^{2k}(\Phi_m G)}, \nonumber\\
+\mathcal{B}^{\mathrm{meas}}_{L,m+k}(U^k F, U^k G) &= \ipw{\Phi_m F}{\Ttilde^{2k+1}(\Phi_m G)}.
+\end{align}
+In particular, the open-boundary partition functions satisfy $Z_N = \sum_{X\in\Om^N} W_N(X) = \ipw{w}{\Ttilde^{N-1} w}$ for every $N \ge 1$.
+\item \emph{OS Cauchy--Schwarz / log-convexity inequality (all $\beta \in \R$):} For every $F \in \mathcal{A}_m$,
+\begin{equation}
+\label{eq:os-cs}
+\bigl(\operatorname{Re} \Bmeas(F, F)\bigr)^2 \;\le\; \bigl(\operatorname{Re} \Smeas(F, F)\bigr)\,\bigl(\operatorname{Re} \mathcal{S}^{\mathrm{meas}}_{L,m+1}(U F, U F)\bigr).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), the factors $w(\sigma)$ and $w(\sigma)^{-1}$ cancel inside~\eqref{eq:ipw}, leaving $\sum_{\sigma,\tau} \overline{u(\tau)} K(\sigma,\tau) v(\sigma) = \sum_{\sigma,\tau} \overline{u(\sigma)} K(\sigma,\tau) v(\tau) = \ipw{u}{\Ttilde v}$ by $K(\sigma,\tau)=K(\tau,\sigma)$ (Lean: \texttt{transferOp\_selfAdjoint}). For~(b), splitting an $(m+2)$-slice half-path ending at $\sigma$ as $(a_0,\dots,a_m,\sigma)$ with $a_m = \tau$ and using $W_{m+2}(a_0,\dots,a_m,\sigma) = W_{m+1}(a_0,\dots,a_m)\, K(\tau,\sigma)\, w(\sigma)$ gives
+\[
+(\Phi_{m+1}(UF))(\sigma) = w(\sigma)\sum_{\tau \in \Om} K(\sigma,\tau)\sum_{a : a_m = \tau} W_{m+1}(a) F(a) = (\Ttilde(\Phi_m F))(\sigma)
+\]
+(Lean: \texttt{collapse\_shift\_eq\_transfer}). Part~(c) follows by induction on $k$ from~(a), (b), Theorem~\ref{thm:bond-rp}(a) ($\Bmeas(F,G) = \ipw{\Phi_m F}{\Ttilde \Phi_m G}$, Lean: \texttt{bond\_eq\_ipW\_transfer}), and Theorem~\ref{thm:site-rp}(a) ($\mathcal{S}^{\mathrm{meas}}_{L,m+1}(UF,UG) = \ipw{\Phi_m F}{\Ttilde^2 \Phi_m G}$, Lean: \texttt{site\_shift\_eq\_ipW\_transfer\_sq}); setting $F = G \equiv 1$ at $m=0$ (where $\Phi_0(\mathbf{1}) = w$) recovers $Z_N = \ipw{w}{\Ttilde^{N-1} w}$. For~(d), set $u = \Phi_m F$ and $v = \Ttilde u$; for every real $t \in \R$, $0 \le \|t u + v\|_{w^{-1}}^2 = \|u\|_{w^{-1}}^2 t^2 + 2\operatorname{Re}\ipw{u}{v}\,t + \|v\|_{w^{-1}}^2$, so the non-positive discriminant yields $(\operatorname{Re}\ipw{u}{v})^2 \le \|u\|_{w^{-1}}^2 \|v\|_{w^{-1}}^2$, which is~\eqref{eq:os-cs} (Lean: \texttt{os\_cauchy\_schwarz}).
+\end{proof}
+
+Equation~\eqref{eq:unification} reveals the exact structural origin of the contrast between site and bond reflection: site reflection evaluates an \emph{even} power $\Ttilde^{2k}$ of the self-adjoint transfer operator (hence always positive semidefinite for all $\beta \in \R$), whereas bond reflection evaluates an \emph{odd} power $\Ttilde^{2k+1}$ (hence positive semidefinite if and only if $\Ttilde \ge 0 \iff K \ge 0$).
+
+\begin{proposition}[Perron--Frobenius contraction, Sylvester inertia, and uniform mass gap]
+\label{prop:pf}
+Assume $a, b > 0$ and $w : \Om \to \R_{>0}$ on $\C^{\Om}$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Sylvester inertia invariance:} Because $T_w = W_0^{1/2} K_{a,b} W_0^{1/2}$ is congruent to $K_{a,b}$ over $\R$ and similar to $\Ttilde$, the numbers of positive, zero, and negative eigenvalues of $\Ttilde$ equal those of $K_{a,b}$, independent of $w > 0$.
+\item \emph{Normalized OS contraction and Rayleigh sandwich:} Since $\Ttilde$ is entrywise strictly positive, the Perron--Frobenius theorem gives a unique simple largest eigenvalue $\Lambda_0 > 0$ satisfying
+\begin{equation}
+\label{eq:rayleigh}
+w_{\min}\,(a+b)^L \;\le\; \Lambda_0(\Ttilde) \;\le\; w_{\max}\,(a+b)^L,
+\end{equation}
+and the normalized transfer operator $\widehat{T} := \Lambda_0^{-1} \Ttilde$ is a self-adjoint contraction on $(\C^{\Om}, \ipw{\cdot}{\cdot})$ obeying $0 \le \widehat{T} \le I$ for $\beta \ge 0$ (and $-I \le \widehat{T} \le I$ for $\beta < 0$).
+\item \emph{Uniform-weight spectral gap:} When $w \equiv c > 0$ is constant, $\Ttilde = c K_{a,b}$ has exact eigenvalues $c\,\lambda_S(a,b)$, so for every $L \ge 1$ and $\beta > 0$ the spectral ratio and mass gap are volume-independent:
+\[
+\frac{\Lambda_1}{\Lambda_0} = \frac{a-b}{a+b} = \tanh\beta, \qquad m_{\mathrm{gap}}(\beta) = -\ln(\tanh\beta) > 0.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) is Sylvester's law of inertia applied to $T_w = W_0^{1/2} K_{a,b} W_0^{1/2}$. For~(b), strict entrywise positivity of $W_0 K_{a,b}$ invokes Perron--Frobenius for existence, simplicity, and dominance of $\Lambda_0 > 0$; for any non-zero $x \in \R^{\Om}$, $w_{\min} \|x\|_2^2 \le \|W_0^{1/2} x\|_2^2 \le w_{\max}\|x\|_2^2$ together with $\lambda_{\max}(K_{a,b}) = (a+b)^L$ gives~\eqref{eq:rayleigh} (via the Rayleigh quotient $\Lambda_0 = \max_{y\neq 0} \frac{y^T W_0^{1/2} K W_0^{1/2} y}{y^T y}$ for $K \ge 0$, and in general from row-sum bounds $\min_\sigma \sum_\tau \Ttilde_{\sigma\tau} = w_{\min}(a+b)^L \le \Lambda_0 \le w_{\max}(a+b)^L = \max_\sigma \sum_\tau \Ttilde_{\sigma\tau}$ for \emph{all} $a,b > 0$ since every row sum of $K_{a,b}$ equals $(a+b)^L$!). Part~(c) follows directly from Theorem~\ref{thm:walsh}(c).
+\end{proof}
+
+\section{Open vs.\ Periodic Temporal Boundary Conditions}
+\label{sec:periodic}
+
+A critical subtle point omitted in Version~1 is that the single-bond factorization~\eqref{eq:bond-weight} relies strictly on \emph{open} temporal boundary conditions~\eqref{eq:gibbsW}. Under periodic temporal boundary conditions on $N \ge 2$ slices, the Gibbs weight acquires a wrap-around bond:
+\begin{equation}
+\label{eq:gibbsW-per}
+W^{\mathrm{per}}_N(X) := W_N(X)\, K(X_{N-1}, X_0).
+\end{equation}
+
+\begin{proposition}[Failure of single-boundary factorization under periodic boundaries]
+\label{prop:per-counter}
+For every symmetric $K$, $w$, and $a, b \in \Om^{m+1}$,
+\begin{equation}
+\label{eq:per-weight}
+W^{\mathrm{per}}_{2m+2}(\operatorname{join}_B(a, b)) = W_{m+1}(a)\, K(a_m, b_m)\, K(a_0, b_0)\, W_{m+1}(b).
+\end{equation}
+In particular, at $L=1$, $m=1$, $w \equiv 1$, $a=2$, $b=1$, and $a = b = ((0),(0)) \in \Omega_1^2$, we have $W^{\mathrm{per}}_4(\operatorname{join}_B(a,a)) = 16 \neq 8 = W_2(a)\, K(a_1, a_1)\, W_2(a)$.
+\end{proposition}
+
+\begin{proof}
+In $\operatorname{join}_B(a,b) = (a_0,\dots,a_m,b_m,\dots,b_0)$, the last slice is $b_0$ and the first slice is $a_0$, so multiplying~\eqref{eq:bond-weight} by $K(b_0, a_0) = K(a_0, b_0)$ gives~\eqref{eq:per-weight} (Lean: \texttt{gibbsWPer\_joinBond}). Evaluating at $K_1(0,0) = 2$, $w \equiv 1$ gives $W_2(a) = 2$, hence $2\cdot 2\cdot 2\cdot 2 = 16 \neq 8 = 2\cdot 2\cdot 2$ (Lean: \texttt{periodic\_breaks\_single\_bond\_factorization}).
+\end{proof}
+
+Nevertheless, periodic bond reflection positivity is \emph{restored} by replacing the single-boundary collapse $\Phi_m$ with the \emph{two-boundary collapse} $\Phi^{\mathrm{per}}_{m'} : \mathcal{A}_{m'+1} \to \C^{\Om \times \Om}$ (for $m = m'+1 \ge 1$, i.e.\ $2m'+4$ slices),
+\begin{equation}
+(\Phi^{\mathrm{per}}_{m'} F)(\sigma_0, \sigma_m) := \sum_{\mathbf{a}\in\Om^{m'}} W_{m'+2}(\sigma_0, \mathbf{a}, \sigma_m)\, F(\sigma_0, \mathbf{a}, \sigma_m),
+\qquad \mathbf{a} = (a_1,\dots,a_{m'}).
+\end{equation}
+
+\begin{theorem}[Periodic two-boundary $K \otimes K$ collapse and positivity]
+\label{thm:per-rp}
+For every $L \in \N$, $m' \in \N$, symmetric $K$, weight $w$, and $F, G \in \mathcal{A}_{m'+1}$, the periodic bond-reflected Gibbs pairing $\mathcal{B}^{\mathrm{per}}_{L,m'+1}(F,G) := \sum_{X \in \Om^{2m'+4}} \overline{F(\operatorname{past}_B X)}\, G(\operatorname{rev}_B X)\, W^{\mathrm{per}}_{2m'+4}(X)$ satisfies
+\begin{equation}
+\label{eq:per-collapse}
+\mathcal{B}^{\mathrm{per}}_{L,m'+1}(F,G) = \sum_{\sigma_0,\sigma_m,\tau_0,\tau_m \in \Om} \overline{(\Phi^{\mathrm{per}}_{m'} F)(\sigma_0,\sigma_m)}\, K(\sigma_0,\tau_0)\, K(\sigma_m,\tau_m)\, (\Phi^{\mathrm{per}}_{m'} G)(\tau_0,\tau_m).
+\end{equation}
+Consequently, when $K = K_{a,b}$ with $a + b \ge 0$ and $a \ge b$, $\mathcal{B}^{\mathrm{per}}_{L,m'+1}(F, F)$ has zero imaginary part and non-negative real part for every complex observable $F \in \mathcal{A}_{m'+1}$.
+\end{theorem}
+
+\begin{proof}
+Substitute~\eqref{eq:per-weight} into the reindexed sum over $(a,b) \in \Om^{m'+2}\times\Om^{m'+2}$ and stratify by both endpoints $(a_0, a_{m'+1}) = (\sigma_0,\sigma_m)$ and $(b_0, b_{m'+1}) = (\tau_0,\tau_m)$ to obtain~\eqref{eq:per-collapse} (Lean: \texttt{bondPerPairing\_eq\_twoBdry}). By Theorem~\ref{thm:walsh}(b), the Kronecker kernel $(K_{a,b} \otimes K_{a,b})((\sigma_0,\sigma_m),(\tau_0,\tau_m)) = K_{a,b}(\sigma_0,\tau_0) K_{a,b}(\sigma_m,\tau_m)$ has Walsh eigenvalues $\lambda_{S_1}(a,b)\lambda_{S_2}(a,b) \ge 0$ for $a+b \ge 0$ and $a \ge b$, so Lemma~\ref{lem:complex} yields non-negativity (Lean: \texttt{bondPerPairing\_psd}).
+\end{proof}
+
+Analogously, on a periodic ring of even length $2m$ ($m \ge 1$) reflected through the antipodal pair of sites $\{0, m\}$, two boundary slices are shared and the periodic site pairing collapses to $\sum_{\sigma_0,\sigma_m} |(\Phi^{\mathrm{per}}_{m-1} F)(\sigma_0,\sigma_m)|^2 / (w(\sigma_0)w(\sigma_m)) \ge 0$ for all $\beta \in \R$ (cross-checked identically in Suite~5 of \texttt{exact\_verify.py}). Figure~\ref{fig:geom} summarizes all three reflection geometries.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_reflection_geometries.pdf}
+\caption{Comparison of the three finite-volume reflection geometries established in Sections~\ref{sec:bond}--\ref{sec:periodic}: open bond reflection ($N=2m+2$, single crossing kernel $K$, PSD iff $\beta \ge 0$ for $L \ge 1$), open site reflection ($N=2m+1$, fibred product over shared slice $\sigma$, PSD for all $\beta \in \R$), and periodic bond reflection ($N=2m+2$, two crossing bonds giving $K\otimes K$ on the two-boundary collapse $\Phi^{\mathrm{per}}_m$).}
+\label{fig:geom}
+\end{figure}
+
+\section{Formal Verification, Exact Zero-Float Cross-Checks, and Epistemic Boundary}
+\label{sec:verify}
+
+Every claim in this manuscript is backed by two independent machine-verification artifacts archived in \href{https://github.com/lluiseriksson/z2-reflection-collapse-v2}{\texttt{github.com/lluiseriksson/z2-reflection-collapse-v2}} (release \texttt{v1.0.0}, MIT license, green GitHub Actions CI on both \texttt{main} and \texttt{v1.0.0}):
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \textbf{Standalone zero-Mathlib Lean~4.36.0 formalization (\texttt{lean/Z2ReflectionCollapse.lean}, \texttt{lean/AuditAxioms.lean}):}
+Constructs an exact quotient rational field \texttt{RatQ}, complex rationals \texttt{CQ = RatQ[i]}, fixed-length slice and path vectors \texttt{Vec}, finite list sums, and proves \textbf{46 audited theorems} (3 rational-core lemmas and 43 domain theorems) universally quantified over arbitrary $L, m \in \N$, $w$, $K$, $a, b$, and complex observables $F, G$. The project compiles cleanly with \texttt{lake build} under \texttt{-DwarningAsError=true} with \textbf{0 errors, 0 warnings, 0 \texttt{sorry}, 0 \texttt{native\_decide}}, and \texttt{AuditAxioms.lean} confirms all 46 audited declarations depend strictly on standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\item \textbf{AST-audited zero-floating-point Python/SymPy suite (\texttt{src/exact\_verify.py}, \texttt{src/ast\_zero\_float\_audit.py}, \texttt{tests/test\_exact\_verify.py}):}
+An abstract-syntax-tree auditor verifies \texttt{0} floating-point or complex literals and \texttt{0} imports/calls to \texttt{float}, \texttt{math}, \texttt{numpy}, or \texttt{scipy} in \texttt{src/exact\_verify.py}. Using solely Python \texttt{fractions.Fraction} and \texttt{sympy.Rational}, five suites verify: (S1)~exact Walsh--Hadamard diagonalization across $30$ $(L, a, b)$ cells ($L=0,\dots,4$) plus symbolic $\sinh/\cosh$ equivalence; (S2)~brute-force whole-path matrix equality $M^{\mathrm{bond}} = \Phi_m^T K \Phi_m$ and $M^{\mathrm{site}} = \Phi_m^T W_0^{-1} \Phi_m$ (0 rational error, superseding v1's $10^{-12}$ float gates A1/A2) plus exact pivoted Schur-complement Hermitian PSD over $\Q[i]$ across $18$ $(L,m,a,b)$ cells with non-uniform weights $w$; (S3)~exact right-inverse $\Phi_m J_m = I$ and direct whole-path evaluation of $F^*_{L,m}$ across $12$ antiferromagnetic cells plus exact Gate~C eigenvalue $a-b$; (S4)~OS Hilbert-space ranks, shift-transfer intertwining $\Phi_{m+1} U = \Ttilde \Phi_m$, exact partition-function trace law $Z_N = \ipw{w}{\Ttilde^{N-1} w}$, and exact OS Cauchy--Schwarz across $6$ cells; and (S5)~the periodic counterexample ($16 \neq 8$) and exact $K\otimes K$ / $W_0^{-1}\otimes W_0^{-1}$ periodic factorizations. All \textbf{6/6 \texttt{pytest -W error}} tests pass.
+\end{enumerate}
+
+Table~\ref{tab:witnesses} records representative exact rational witness values and partition functions from \texttt{data/exact\_tables.json}, and Table~\ref{tab:epistemic} states the exact epistemic boundary between machine-checked Lean theorems, zero-float computer checks, and classical real-analytic steps.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Selected exact rational outputs from Suites~2--4 of \texttt{exact\_verify.py} (\texttt{data/exact\_tables.json}) for non-uniform slice weights $w(\sigma) > 0$: brute-force bond/site matrix ranks, exact negative sharpness witness $\Bmeas(F^*_{L,m}, F^*_{L,m}) = 2^L(a-b)(a+b)^{L-1}$, and Rayleigh bounds $w_{\min}(a+b)^L \le \Lambda_0(\Ttilde) \le w_{\max}(a+b)^L$.}
+\label{tab:witnesses}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$(L, m)$ & $(a, b)$ & Bond paths & $\mathrm{rank}(M^{\mathrm{site}})$ & $\mathrm{rank}(M^{\mathrm{bond}})$ & $\Bmeas(F^*_{L,m}, F^*_{L,m})$ & $[w_{\min}(a+b)^L,\, w_{\max}(a+b)^L]$ \\
+\midrule
+$(1,0)$ & $(3/2, 2/3)$ & $4$ & $2$ & $2$ & --- (PSD) & $[13/10,\, 13/9]$ \\
+$(1,1)$ & $(1, 1)$ & $16$ & $2$ & $1$ & --- (PSD, rank-1) & $[6/5,\, 4/3]$ \\
+$(1,2)$ & $(2/3, 3/2)$ & $64$ & $2$ & $2$ & $-5/3$ & $[13/10,\, 13/9]$ \\
+$(2,0)$ & $(2/3, 3/2)$ & $16$ & $4$ & $4$ & $-65/9$ & $[169/63,\, 1183/180]$ \\
+$(2,1)$ & $(1, 1)$ & $256$ & $4$ & $1$ & --- (PSD, rank-1) & $[16/7,\, 28/5]$ \\
+$(2,1)$ & $(1/2, 2)$ & $256$ & $4$ & $4$ & $-15$ & $[25/7,\, 35/4]$ \\
+$(3,0)$ & $(2/3, 3/2)$ & $64$ & $8$ & $8$ & $-845/27$ & --- \\
+$(3,0)$ & $(1/2, 2)$ & $64$ & $8$ & $8$ & $-75$ & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Epistemic boundary separating machine-checked Lean~4.36.0 proofs over $\Q / \Q[i]$, exact SymPy/Fraction checks, and real-analytic specializations.}
+\label{tab:epistemic}
+\begin{tabular}{@{}p{4.0cm}p{5.2cm}p{5.0cm}@{}}
+\toprule
+Result family & Machine-checked in Lean~4.36.0 & Analytic / Python extension \\
+\midrule
+Walsh decomposition, PSD, min eigenvalues (Thms.~\ref{thm:walsh}--\ref{thm:psd-min}) & Proved for all $L \in \N$ and $a,b \in \Q$ (\texttt{RatQ}). & Identical proof over $\R$; SymPy checks $(e^\beta, e^{-\beta}) \leftrightarrow 2\cosh\beta, 2\sinh\beta$. \\
+Bond \& site bridges, Gram PSD, sharpness (Thms.~\ref{thm:bond-rp}, \ref{thm:sharpness}, \ref{thm:site-bridge}, \ref{thm:site-rp}) & Proved for all $L,m \in \N$, $w > 0$, $F,G : \Om^{m+1}\to\Q[i]$. & Identical proof over $\C$; brute-force matrix equality checked over 18 $(L,m,a,b)$ cells. \\
+OS null spaces, $\Ttilde$ self-adjointness, intertwining, Cauchy--Schwarz (Thms.~\ref{thm:os-hilbert}--\ref{thm:transfer}) & Proved for all $L,m \in \N$ over $\Q / \Q[i]$ without square roots. & Perron--Frobenius simplicity of $\Lambda_0(\Ttilde)$ and $-\ln(\tanh\beta)$ mass gap (Prop.~\ref{prop:pf}) are classical real analysis. \\
+Periodic counterexample \& $K\otimes K$ collapse (Prop.~\ref{prop:per-counter}, Thm.~\ref{thm:per-rp}) & Proved for all $L, m' \in \N$ over $\Q / \Q[i]$. & Periodic $2m$-ring site factorization also checked in Suite~5. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+By constructing an explicit pinned-interior right inverse $J_m$ of the boundary collapse $\Phi_m$, proving the fibred-product site bijection and shared-slice weight identity, and formulating Osterwalder--Schrader reconstruction directly through the square-root-free transfer operator $\Ttilde$ on $(\C^{\Om}, \ipw{\cdot}{\cdot})$, we have completed the entire finite-volume reflection-positivity program for the coupled $\Z_2^L$ slice chain. Bond and site reflection emerge as odd and even powers of a single self-adjoint operator $\Ttilde$, explaining both why site reflection positivity holds unconditionally for all $\beta \in \R$ and why bond reflection positivity holds for $L \ge 1$ if and only if $\beta \ge 0$ (with a critical rank-1 Hilbert-space collapse at $\beta = 0$). All 46 algebraic and structural theorems are machine-checked in standalone zero-Mathlib Lean~4.36.0 and independently cross-checked by an AST-audited zero-floating-point exact rational suite.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

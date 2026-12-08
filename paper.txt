@@ -1,0 +1,1861 @@
+AIRR.SCIENCE · ARR-2026-223XBWQ8PQ8Z2RDS v2 [Mathematical Physics] 2026-12-08
+
+The Collapse: Machine-Checked Bond and Site
+Reflection Positivity, Coupling Sharpness, and
+Osterwalder–Schrader Reconstruction for the
+Coupled ZL2 Slice
+Lluis Eriksson
+Independent Researcher, Östersund, Sweden
+editor@airr.science
+
+December 8, 2026
+Version 2 of ARR-2026-223XBWQ8PQ8Z2RDS
+Code & Formal Proofs: github.com/lluiseriksson/z2-reflection-collapse-v2 (v1.0.0)
+
+Abstract
+We present a self-contained, formally verified mathematical-physics analysis of finitevolume Osterwalder–Schrader (OS) reflection positivity, coupling sharpness, Hilbert-space
+reconstruction, and temporal boundary geometry for one-dimensional chains of coupled ZL
+2
+spin slices with arbitrary strictly positive slice source weights w : ZL
+→ R>0 and symmetric
+2
+QL
+inter-slice Ising transfer kernels Ka,b (σ, τ ) = j=1 (a 1σj =τj + b 1σj ̸=τj ) (specializing to
+a = eβ , b = e−β ). Upgrading Version 1 of ARR-2026-223XBWQ8PQ8Z2RDS—which left the
+site-reflection measure bridge, the β ≥ 0 necessity witness, and OS reconstruction open and
+lacked self-contained definitions, proofs, and reproducible compilation artifacts—we close
+every open claim and establish six main results: (1) a self-contained Walsh–Hadamard spectral
+theorem for Ka,b across all L ≥ 0, proving exact eigenvalues λS = (a + b)L−|S| (a − b)|S| ,
+exact minimum eigenvalues (a − b)(a + b)L−1 (multiplicity L) for 0 < a < b and (a − b)L for
+0 ≤ b ≤ a, and positive semidefiniteness for L ≥ 1 if and only if a ≥ b (β ≥ 0); (2) complete
+open-boundary bond-reflection positivity on even paths of 2m+2 slices for complex half-chain
+observables and finite Hermitian Gram matrices via a half-pair bijection, exact weight splitting,
+boundary collapse Φm , and generic real-to-complex reduction; (3) complete resolution
+of the open site-reflection measure bridge on odd paths of 2m + 1 slices via a fibred∼
+product bijection FL,m −
+→ Ω2m+1
+over the shared middle slice σ and exact weight identity
+L
+W2m+1 (joinS (a, b)) w(σ) = Wm+1 (a)Wm+1 (b), proving Hermitian Gram positivity for all
+real symmetric kernels K (including antiferromagnetic β < 0) while clarifying that kernel
+symmetry K = K T is used in the path-measure bridge whereas kernel positivity is never used;
+(4) universal surjectivity of Φm via an explicit pinned-interior right inverse Jm (Φm ◦ Jm = id)
+∗
+for all L, m ≥ 0, yielding an explicit antiferromagnetic sharpness witness FL,m
+= Jm (χe0 )
+L
+L−1
+with exact negative bond pairing 2 (a − b)(a + b)
+< 0 for every L ≥ 1, m ≥ 0,
+w > 0, and β < 0; (5) complete finite-volume OS reconstruction via the square-root-free
+P
+transfer operator (Teu)(σ) = w(σ) τ K(σ, τ )u(τ ), which is self-adjoint on (CΩL , ⟨·, ·⟩w−1 ),
+intertwines the temporal shift via Φm+1 (U F ) = Te(Φm F ), unifies site and bond pairings
+as ⟨Φm F, Te2k Φm G⟩w−1 and ⟨Φm F, Te2k+1 Φm G⟩w−1 , obeys the exact OS Cauchy–Schwarz
+meas
+meas
+meas
+inequality |BL,m
+(F, F )|2 ≤ SL,m
+(F, F ) SL,m
+(U F, U F ) for all β ∈ R, and exhibits a sharp
+L
+critical rank-1 collapse dim Hbond = 1 < 2 = dim Hsite at β = 0; and (6) an explicit
+open-vs.-periodic temporal boundary contrast showing single-boundary factorization fails
+on periodic chains while two-boundary collapse restores periodic bond reflection positivity
+via K ⊗ K. All 46 algebraic, combinatorial, spectral, and reconstruction theorems are
+machine-checked in standalone zero-Mathlib Lean 4.36.0 (-DwarningAsError=true, 0 sorry,
+0 native_decide, axioms strictly within [propext, Classical.choice, Quot.sound])
+
+1
+
+Table 1: Claim-by-claim resolution from Version 1 to Version 2 of ARR-2026-223XBWQ8PQ8Z2RDS.
+Every row previously marked open or external in v1 is now proved in full in this manuscript,
+machine-checked in standalone zero-Mathlib Lean 4.36.0, and cross-checked with exact zerofloating-point rational arithmetic.
+Claim / Component
+
+v1 Status
+
+v2 Status
+
+Lean 4.36.0 / Section
+
+Walsh–Hadamard diagonalization & PSD of Ka,b
+Generic real-to-complex form reduction
+Bond assembly bijection & weight splitting
+Bond reflected Gibbs sum & Gram positivity
+Site assembly bijection (fibred product)
+Site weight identity (shared slice 1/w(σ))
+Site form = reflected Gibbs sum (all β ∈ R)
+Right inverse Jm & necessity of β ≥ 0 (L ≥ 1)
+OS null quotient, dim H, Te self-adjointness
+Shift-transfer intertwining & OS Cauchy–Schwarz
+Periodic boundary counterexample & K ⊗ K bridge
+
+External [3]
+Proved (unprinted)
+Proved (unprinted)
+Proved (β ≥ 0)
+Open
+Open
+Open
+Open
+Open
+Not in v1
+Implicit
+
+Proved (self-contained)
+Proved in full
+Proved (open BCs)
+Proved (all L, m)
+Closed & proved
+Closed & proved
+Closed & proved
+Closed (all L ≥ 1, m ≥ 0)
+Closed & proved
+Proved (all β ∈ R)
+Proved in full
+
+K_ising_walsh_decomp, §2
+complexQuad_eq, §3
+gibbsW_joinBond, §4
+bondMeasPairing_gram_psd, §4
+splitSite_joinSite, §5
+gibbsW_joinSite_mul, §5
+siteMeasPairing_gram_psd_all_beta, §5
+bond_os_iff, §4
+transferOp_selfAdjoint, §6
+os_cauchy_schwarz, §6
+bondPerPairing_psd, §7
+
+and cross-checked by an AST-audited zero-floating-point exact rational Python/SymPy suite
+(5 suites, 6/6 pytest -W error).
+
+1
+
+Introduction and Scope
+
+Reflection positivity (RP) is the central positivity axiom of Euclidean constructive quantum
+field theory [7, 8] and lattice statistical mechanics [9, 4, 5]. On a discrete time lattice, reflection
+positivity across a hyperplane separating past and future half-chains allows one to quotient the
+algebra of past observables by the null space of the reflected pairing and reconstruct a physical
+Hilbert space Hphys together with a self-adjoint transfer operator T .
+Version 1 of this record (ARR-2026-223XBWQ8PQ8Z2RDS, July 2026) extended endpoint reflection positivity for real single-slice observables [3, 2] to complex half-chain observables and finite
+Gram matrices on the coupled ZL
+2 slice chain. While v1 established the bond-reflection bridge on
+2m+2 slices, it suffered from four substantive limitations: (i) the unfactored pairings, whole-path
+Gibbs weights (and open temporal boundary conditions), and all mathematical proofs were
+omitted from the manuscript in favor of external Lean symbol names; (ii) the site-reflection
+path-measure bijection and weight identity (on 2m + 1 slices), the sharpness witness proving
+necessity of β ≥ 0 for L ≥ 1, and OS Hilbert-space/transfer-operator reconstruction were all
+left open; (iii) the Lean dependency tree on the original host had been lost prior to the cited
+checkpoint; and (iv) the manuscript relied on external unpublished companion results for positive
+semidefiniteness of the transfer kernel K.
+This Version 2 completely resolves every mathematical, expositional, and verification
+gap of Version 1 in a standalone, self-contained monograph and public MIT repository
+(z2-reflection-collapse-v2, tag v1.0.0). Table 1 records the exact progression from v1 to
+v2 across every claim.
+Explicit non-claims and physical scope. Everything in this work concerns finite-volume
+one-dimensional temporal chains of finite spin slices ΩL = {0, 1}L (|ΩL | = 2L ) with fixed spatial
+extent L ∈ N, fixed temporal half-length m ∈ N, strictly positive slice weight w : ΩL → R>0 , and
+decoupled inter-slice Ising transfer kernel Ka,b . Nothing here establishes thermodynamic-limit
+uniformity in L for interacting w, non-Abelian SU (N ) gauge invariance (treated separately
+in [1]), continuum scaling limits, or any result toward the four-dimensional Yang–Mills mass-gap
+problem [6].
+
+2
+
+2
+
+Model Specification and Self-Contained Spectral Theory of
+Ka,b
+
+2.1
+
+Configuration spaces, open-boundary Gibbs weights, and boundary collapse
+
+Fix a spatial width L ∈ N and let ΩL := {0, 1}L be the finite slice configuration space (|ΩL | = 2L ;
+when L = 0, Ω0 consists of the unique empty tuple). Let w : ΩL → R>0 be an arbitrary strictly
+positive slice source weight. Note that w(σ) may encode arbitrary intra-slice spatial interactions,
+external magnetic fields, or multi-spin potentials, as long as w(σ) > 0 for every σ ∈ ΩL .
+Definition 2.1 (Coupled ZL
+2 inter-slice kernel). For parameters a, b ∈ R, define the symmetric
+inter-slice transfer kernel Ka,b : ΩL × ΩL → R by
+Ka,b (σ, τ ) :=
+
+L
+Y
+
+(
+
+K1 (σj , τj ),
+
+K1 (s, t) :=
+
+j=1
+
+a if s = t,
+b if s ̸= t,
+
+(1)
+
+with the empty product equal to 1 when L = 0. The physical ferromagnetic/antiferromagnetic
+Ising specialization sets a = eβ > 0 and b = e−β > 0 for β ∈ R, so that Keβ ,e−β (σ, τ ) =
+
+P
+σj ⊕τj , a + b = 2 cosh β > 0, a − b = 2 sinh β, and β ≥ 0 ⇐⇒ a ≥ b.
+exp β L
+j=1 (−1)
+Separating the algebraic parameters (a, b) from the transcendental specialization (eβ , e−β )
+allows every algebraic, combinatorial, spectral, and OS-reconstruction theorem to be proved
+over any ordered field (in particular Q in standalone Lean 4.36.0 and R in analysis), with the
+Ising specialization obtained by substituting a = eβ , b = e−β .
+Definition 2.2 (Open-boundary Gibbs weight and half-chain observables). For any temporal
+length N ≥ 1, a path is a tuple X = (X0 , X1 , . . . , XN −1 ) ∈ ΩN
+L . Given any symmetric kernel
+K : ΩL × ΩL → R (K(σ, τ ) = K(τ, σ)) and slice weight w : ΩL → R>0 , the open temporal
+boundary Gibbs weight of X ∈ ΩN
+L is
+WN (X) :=
+
+NY
+−1
+
+w(Xt )
+
+! N −2
+Y
+
+t=0
+
+!
+
+K(Xt , Xt+1 ) ,
+
+(2)
+
+t=0
+
+with the empty bond product equal to 1 when N = 1. Note explicitly that there is no wraparound bond K(XN −1 , X0 ) in (2); periodic temporal boundaries are analyzed separately in
+Section 7.
+For any m ∈ N, a half-chain is a path a = (a0 , . . . , am ) ∈ Ωm+1
+of m + 1 slices, with boundary
+L
+Ωm+1
+slice am adjacent to the reflection plane. Let Am := C L be the 2L(m+1) -dimensional complex
+vector space of half-chain observables F : Ωm+1
+→ C.
+L
+Definition 2.3 (Boundary collapse operator Φm ). For m ∈ N, the boundary collapse Φm :
+Am → CΩL is the C-linear map defined for every F ∈ Am and boundary slice σ ∈ ΩL by
+summing out the m interior slices:
+(Φm F )(σ) :=
+
+X
+
+Wm+1 (a) F (a)
+
+a∈Ωm+1
+L
+am =σ
+
+=
+
+X
+
+Wm+1 (a0 , . . . , am−1 , σ) F (a0 , . . . , am−1 , σ).
+
+(3)
+
+(a0 ,...,am−1 )∈Ωm
+L
+
+For m = 0, the interior sum is empty and (Φ0 F )(σ) = w(σ) F ((σ)). By direct termwise
+P
+P
+linearity, Φm ( ki=1 ci Fi ) = ki=1 ci Φm Fi for all ci ∈ C and Fi ∈ Am (Lean: collapse_sum).
+
+3
+
+2.2
+
+Self-contained Walsh–Hadamard spectral theorem for Ka,b
+
+To remove all dependence on external companion papers [3], we establish the complete spectral
+theory of Ka,b directly via the Walsh–Hadamard characters on ΩL = {0, 1}L . For S, σ ∈ ΩL ,
+define the character
+χS (σ) :=
+
+L
+Y
+
+λS (a, b) := (a + b)L−|S| (a − b)|S| ,
+
+(−1)Sj σj ∈ {−1, +1},
+
+(4)
+
+j=1
+
+where |S| :=
+
+PL
+
+j=1 Sj ∈ {0, . . . , L} is the Hamming weight of S.
+
+Theorem 2.4 (Walsh–Hadamard spectral decomposition and orthogonality). For every L ∈ N,
+every a, b ∈ R, and all S, T, σ, τ ∈ ΩL :
+(a) Orthogonality:
+
+L
+σ∈ΩL χS (σ)χT (σ) = 2 δS,T .
+
+P
+
+(b) Spectral decomposition:
+2L Ka,b (σ, τ ) =
+
+X
+
+λS (a, b) χS (σ)χS (τ ).
+
+(5)
+
+S∈ΩL
+
+P
+
+(c) Exact eigenfunctions: τ ∈ΩL Ka,b (σ, τ ) χS (τ ) = λS (a, b) χS (σ), so the eigenvalues of Ka,b
+are precisely {λS (a, b) : S ∈ ΩL }, with λk = (a + b)L−k (a − b)k appearing with multiplicity
+L
+k .
+Proof. We proceed by induction on L. For L = 0, Ω0 = {∅}, χ∅ (∅) = 1, Ka,b (∅, ∅) = 1,
+and λ∅ (a, b) = 1, so (a) and (b) hold trivially. For the inductive step L → L + 1, split
+ΩL+1 = ({0} × ΩL ) ⊔ ({1} × ΩL ). For (a), write (s, S) and (t, T ) in ΩL+1 ; summing over
+(x, σ) ∈ ΩL+1 yields
+1 + (−1)s+t
+
+ X
+
+χS (σ)χT (σ) = 2 δs,t · 2L δS,T = 2L+1 δ(s,S),(t,T ) .
+
+σ∈ΩL
+
+For (b), write (s, σ), (t, τ ) ∈ ΩL+1 and note the single-site identity
+2K1 (s, t) = (a + b) · 1 · 1 + (a − b) · (−1)s (−1)t ,
+
+(6)
+
+since s = t gives (a + b) + (a − b) = 2a and s ̸= t gives (a + b) − (a − b) = 2b. Splitting the sum
+over (r, S) ∈ ΩL+1 into r = 0 and r = 1 and applying the inductive hypothesis gives
+X
+
+λ(r,S) (a, b) χ(r,S) (s, σ)χ(r,S) (t, τ )
+
+(r,S)∈ΩL+1
+
+ X
+
+= (a + b) + (−1)s (−1)t (a − b)
+
+
+= 2K1 (s, t) · 2
+
+L
+
+λS (a, b)χS (σ)χS (τ )
+
+S∈ΩL
+L+1
+Ka,b (σ, τ ) = 2
+Ka,b ((s, σ), (t, τ )).
+
+Part (c) follows immediately by multiplying (5) by χS (τ ), summing over τ ∈ ΩL , applying (a),
+and dividing by 2L > 0.
+Theorem 2.5 (Exact PSD threshold and extreme eigenvalues of Ka,b ). Let L ∈ N and a, b ∈ R.
+(a) Quadratic-form identity and sufficiency: For every v : ΩL → R,
+2
+
+
+
+2L
+
+X
+
+v(σ) Ka,b (σ, τ ) v(τ ) =
+
+σ,τ ∈ΩL
+
+X
+S∈ΩL
+
+λS (a, b) 
+
+X
+
+χS (σ) v(σ) .
+
+(7)
+
+σ∈ΩL
+
+Hence if a + b ≥ 0 and a ≥ b, then Ka,b is positive semidefinite; if a + b > 0 and a > b, then
+Ka,b is strictly positive definite.
+4
+
+Table 2: Exact rational Walsh–Hadamard extreme eigenvalues λmin (Ka,b ), λmax (Ka,b ), minimumeigenvalue multiplicity, and rank across L = 0, . . . , 4 at three rational couplings (ab = 1,
+corresponding to β ∈ {− ln(3/2), 0, ln(3/2)}), verified by Suite 1 of exact_verify.py with zero
+floating-point arithmetic.
+L
+
+(a, b)
+
+λmin (Ka,b )
+
+λmax (Ka,b )
+
+mult(λmin )
+
+rank(Ka,b )
+
+PSD?
+
+0
+1
+1
+1
+2
+2
+2
+3
+3
+3
+4
+4
+4
+
+(2/3, 3/2)
+(2/3, 3/2)
+(1, 1)
+(3/2, 2/3)
+(2/3, 3/2)
+(1, 1)
+(3/2, 2/3)
+(2/3, 3/2)
+(1, 1)
+(3/2, 2/3)
+(2/3, 3/2)
+(1, 1)
+(3/2, 2/3)
+
+1
+−5/6
+0
+5/6
+−65/36
+0
+25/36
+−845/216
+0
+125/216
+−10985/1296
+0
+625/1296
+
+1
+13/6
+2
+13/6
+169/36
+4
+169/36
+2197/216
+8
+2197/216
+28561/1296
+16
+28561/1296
+
+1
+1
+1
+1
+2
+3
+1
+3
+7
+1
+4
+15
+1
+
+1
+2
+1
+2
+4
+1
+4
+8
+1
+8
+16
+1
+16
+
+Yes
+No
+Yes
+Yes
+No
+Yes
+Yes
+No
+Yes
+Yes
+No
+Yes
+Yes
+
+(b) Exact minimum eigenvalue for ferromagnetic coupling (0 ≤ b ≤ a): For every S ∈ ΩL ,
+(a − b)L ≤ λS (a, b), attained at S = (1, . . . , 1) (multiplicity 1 if a > b, and multiplicity 2L − 1
+when a = b > 0 and L ≥ 1).
+(c) Exact minimum eigenvalue for antiferromagnetic coupling (0 < a < b, L ≥ 1): For every
+S ∈ ΩL ,
+λmin (Ka,b ) = (a − b)(a + b)L−1 ≤ λS (a, b),
+(8)
+attained on the L single-site parity characters χer (|S| = 1, multiplicity L). In particular,
+for e0 := (1, 0, . . . , 0) ∈ ΩL (L ≥ 1),
+X
+
+χe0 (σ) Ka,b (σ, τ ) χe0 (τ ) = 2L (a − b)(a + b)L−1 < 0.
+
+(9)
+
+σ,τ ∈ΩL
+
+In the Ising specialization (a, b) = (eβ , e−β ), λmin (K) = 2L (cosh β)L−1 sinh β < 0 for β < 0
+(which equals eβ − e−β at L = 1), and λmin (K) = (2 sinh β)L ≥ 0 for β ≥ 0.
+Proof. Part (a) substitutes (5) into the double sum and interchanges the finite sums; when
+a + b ≥ 0 and a ≥ b, every factor in λS (a, b) = (a + b)L−|S| (a − b)|S| is non-negative (strictly
+positive when a + b > 0 and a > b, where invertibility of the Walsh transform ensures vanishing of
+the quadratic form implies v ≡ 0). Part (b) follows from 0 ≤ a−b ≤ a+b (since (a+b)−(a−b) =
+2b ≥ 0). For (c), when 0 < a < b, we have −(a + b) < a − b < 0 < a + b, so |λT (a, b)| ≤ (a + b)M
+for every T ∈ ΩM by induction on M . Now induct on L ≥ 1 writing S = (s, T ): if s = 0,
+λ(0,T ) = (a + b)λT ≥ (a + b)(a − b)(a + b)L−2 = (a − b)(a + b)L−1 by the inductive hypothesis
+(with base case L = 1: a + b > a − b); if s = 1, then a − b < 0 and λT ≤ (a + b)L−1 imply
+λ(1,T ) = (a − b)λT ≥ (a − b)(a + b)L−1 . Equation (9) follows from Theorem 2.4(a,c) applied to
+S = e0 .
+
+3
+
+Generic Real-to-Complex Quadratic Form Reduction
+
+Complex observables enter Osterwalder–Schrader positivity through sesquilinear forms. The
+passage from real symmetric kernels to complex Hermitian forms requires only symmetry of the
+kernel and is completely independent of the underlying index set.
+5
+
+Lemma 3.1 (Complexification of real symmetric forms). Let I be any finite index set, let
+K : I × I → R be symmetric (Kxy = Kyx ), and let z : I → C with zx = ux + ivx (ux , vx ∈ R).
+P
+Then the complex sum QK (z) := x,y∈I zx Kxy zy satisfies Im QK (z) = 0 and
+X
+
+QK (z) =
+
+Kxy ux uy +
+
+x,y∈I
+
+X
+
+Kxy vx vy ∈ R ⊂ C.
+
+(10)
+
+x,y∈I
+
+In particular, if K is real positive semidefinite, then Im QK (z) = 0 and Re QK (z) ≥ 0 for every
+z : I → C.
+Proof. Expanding zx zy = (ux uy + vx vy ) + i(ux vy − vx uy ) gives
+Im QK (z) =
+
+X
+
+Axy := Kxy (ux vy − vx uy ).
+
+Axy ,
+
+x,y∈I
+
+By symmetry Kxy = Kyx , we have Axy = −Ayx . Interchanging the summation indices gives
+P
+P
+P
+x,y Axy , hence 2 Im QK (z) = 0 and Im QK (z) = 0. The real part is
+x,y Axy =
+x,y Ayx = −
+immediately (10), which is a sum of two non-negative real quadratic forms whenever K is real
+PSD.
+
+4
+
+Bond Reflection Positivity and Exact Coupling Sharpness
+
+4.1
+
+The bond-reflection bridge on 2m + 2 slices
+
+Fix L, m ∈ N. Consider whole paths X = (X0 , . . . , X2m+1 ) ∈ Ω2m+2
+of even temporal length
+L
+2m + 2, with the reflection plane cutting the central bond between slices m and m + 1. Define
+the past-half projection, reversed future-half projection, global bond-reflection involution, and
+half-pair assembly map by
+pastB (X)t := Xt ,
+
+revB (X)t := X2m+1−t
+
+ΘB (X)t := X2m+1−t
+
+(0 ≤ t ≤ m),
+
+(0 ≤ t ≤ 2m + 1),
+
+2m+2
+joinB (a, b) := (a0 , . . . , am , bm , . . . , b0 ) ∈ ΩL
+
+(11)
+(12)
+
+(a, b ∈ Ωm+1
+).
+L
+
+(13)
+
+Observe that revB (X) = pastB (ΘB X), ΘB ◦ ΘB = id, and (pastB , revB ) is the two∼
+sided inverse of joinB : Ωm+1
+× Ωm+1
+−
+→ Ω2m+2
+(Lean: joinBond_pastBond_revBond,
+L
+L
+L
+thetaBond_involutive).
+Definition 4.1 (Unfactored bond-reflected Gibbs-measure pairing). For any symmetric kernel
+K, slice weight w > 0, and complex half-chain observables F, G ∈ Am , define the unnormalized
+bond-reflected Gibbs pairing on Ω2m+2
+by
+L
+meas
+BL,m
+(F, G) :=
+
+X
+
+F (pastB (X)) G(revB (X)) W2m+2 (X) ∈ C.
+
+(14)
+
+X∈Ω2m+2
+L
+
+Lemma 4.2 (Bond weight factorization and reflection invariance). For every symmetric kernel
+K : ΩL × ΩL → R (K(σ, τ ) = K(τ, σ)), every slice weight w : ΩL → R, and all a, b ∈ Ωm+1
+,
+L
+W2m+2 (joinB (a, b)) = Wm+1 (a) K(am , bm ) Wm+1 (b),
+
+(15)
+
+2m+2
+and consequently W2m+2 (ΘB X) = W2m+2 (X) for all X ∈ ΩL
+.
+
+Proof. In the open-boundary product (2) for X = (a0 , . . . , am , bm , . . . , b0 ), the 2m + 2 slice
+Q
+Q
+weights split into m
+w(at ) and m
+t=0 w(bt ), while the 2m + 1 bond factors split into: (i) the m
+Qm−1 t=0
+past bonds t=0 K(at , at+1 ); (ii) the single crossing bond K(am , bm ); and (iii) the m reversed
+Q
+future bonds m−1
+K(b
+,b
+). By symmetry K(σ, τ ) = K(τ, σ), the reversed future
+t=0
+Qm−1 m−t m−1−t
+product equals u=0 K(bu , bu+1 ), yielding (15) (Lean: gibbsW_joinBond). Applying (15)
+to ΘB (joinB (a, b)) = joinB (b, a) and using K(bm , am ) = K(am , bm ) gives W2m+2 (ΘB X) =
+W2m+2 (X) (Lean: gibbsW_thetaBond).
+6
+
+Theorem 4.3 (Bond collapse bridge and Hermitian Gram positivity). Let L, m ∈ N, let
+w : ΩL → R>0 , and let K : ΩL × ΩL → R be symmetric.
+(a) Collapse identity: For all F, G ∈ Am ,
+meas
+BL,m
+(F, G) =
+
+X
+
+(Φm F )(σ) K(σ, τ ) (Φm G)(τ ).
+
+(16)
+
+σ,τ ∈ΩL
+
+(b) Gram identity: For any finite family F1 , . . . , Fk ∈ Am and scalars c1 , . . . , ck ∈ C,
+k
+X
+
+
+
+k
+k
+X
+X
+ci cj B meas (Fi , Fj ) = B meas  ci Fi ,
+cj Fj  .
+L,m
+
+(17)
+
+L,m
+
+i,j=1
+
+i=1
+
+j=1
+
+(c) Bond OS reflection positivity: If K = Ka,b with a + b ≥ 0 and a ≥ b (in particular
+a = eβ , b = e−β with β ≥ 0), then the Hermitian Gram sum (17) satisfies Im = 0 and
+P
+Re ≥ 0. Dividing by the strictly positive partition function Z2m+2 = X W2m+2 (X) > 0
+(when a, b > 0) preserves non-negativity.
+∼
+
+× Ωm+1
+−
+→ Ω2m+2
+and Lemma 4.2, we reindex (14) by
+Proof. Using the bijection joinB : Ωm+1
+L
+L
+L
+(a, b) and group each half by its boundary slice am = σ, bm = τ :
+meas
+BL,m
+(F, G) =
+
+X
+
+F (a) G(b) Wm+1 (a) K(am , bm ) Wm+1 (b)
+
+a,b∈Ωm+1
+L
+
+
+
+!
+
+=
+=
+
+X
+
+X
+
+σ,τ ∈ΩL
+
+a:am =σ
+
+X
+
+Wm+1 (a)F (a) K(σ, τ ) 
+
+
+X
+
+Wm+1 (b)G(b)
+
+b:bm =τ
+
+(Φm F )(σ) K(σ, τ ) (Φm G)(τ ),
+
+σ,τ ∈ΩL
+
+since Wm+1 (a) ∈ R commutes with complex conjugation (Lean: bondMeasPairing_eq_collapse).
+Part (b) follows directly by sesquilinearity of the summand in (14) and finite sum exchange (Lean:
+bondMeasPairing_gram_eq). Part (c) combines (a)–(b) with Lemma 3.1 and Theorem 2.5(a)
+(Lean: bondMeasPairing_gram_psd).
+
+4.2
+
+Universal surjectivity of Φm and sharpness of β ≥ 0 for all L ≥ 1, m ≥ 0
+
+Version 1 left necessity of β ≥ 0 open even at m = 0. We now prove a stronger universal result:
+Φm admits an explicit right inverse Jm for every L, m ∈ N, which immediately yields an exact
+sharpness witness for every L ≥ 1, m ≥ 0, and w > 0.
+Definition 4.4 (Pinned-interior right inverse Jm ). Let 0 := (0, . . . , 0) ∈ ΩL be the all-zeros slice.
+Suppose w(σ) > 0 and K(σ, τ ) > 0 for all σ, τ ∈ ΩL , so that Wm+1 (a) > 0 for every a ∈ Ωm+1
+.
+L
+Ω
+L
+Define the linear map Jm : C → Am by
+(Jm v)(a0 , . . . , am ) :=
+
+
+
+
+
+v(am )
+Wm+1 (0, . . . , 0, am )
+
+if a0 = a1 = · · · = am−1 = 0,
+
+
+
+
+0
+
+otherwise.
+
+(18)
+
+Lemma 4.5 (Exact surjectivity of boundary collapse). For every L, m ∈ N, strictly positive
+w, K, and every boundary vector v ∈ CΩL , we have Φm (Jm v) = v. In particular, rank(Φm ) = 2L
+and dim ker(Φm ) = 2L(m+1) − 2L .
+Proof. Fix σ ∈ ΩL . In the defining sum (3) for (Φm (Jm v))(σ), every term with (a0 , . . . , am−1 ) ̸=
+(0, . . . , 0) vanishes by (18). The unique surviving term is Wm+1 (0, . . . , 0, σ)·v(σ)/Wm+1 (0, . . . , 0, σ) =
+v(σ) (Lean: collapse_pinnedLift).
+7
+
+Theorem 4.6 (Universal sharpness of bond reflection positivity for all L ≥ 1, m ≥ 0). Let
+L ≥ 1, m ≥ 0, w : ΩL → R>0 , and a, b > 0.
+∗
+(a) Antiferromagnetic witness: If 0 < a < b, then the real observable FL,m
+:= Jm (χe0 ) ∈ Am
+satisfies the exact identity
+meas
+∗
+∗
+BL,m
+(FL,m
+, FL,m
+) = 2L (a − b)(a + b)L−1 < 0.
+
+(19)
+
+meas (F ∗ , F ∗ ) =
+In the Ising specialization (a, b) = (eβ , e−β ) with β < 0, BL,m
+L,m
+L,m
+L
+L−1
+4 (cosh β)
+sinh β < 0, independent of m and w.
+meas (F, F ) ∈ R
+(b) Exact necessity and sufficiency: Bond reflection positivity BL,m
+≥0 holds for
+all F ∈ Am if and only if a ≥ b (equivalently β ≥ 0). When L = 0, Ka,b ≡ 1 and bond
+reflection positivity holds for all a, b ∈ R.
+∗ ) = χ . Substituting into Theorem 4.3(a) and applying
+Proof. By Lemma 4.5, Φm (FL,m
+e0
+Theorem 2.5(c) yields (19) (Lean: bondMeasPairing_neg_witness). Combining this negative
+witness with Theorem 4.3(c) proves the equivalence in (b) (Lean: bond_os_iff).
+
+Remark 4.7 (Analytic resolution of Version 1 Gate C). At (L = 1, m = 0, w ≡ 1), the 2 × 2
+bond pairing matrix equals Ka,b itself, whose exact minimum eigenvalue for β < 0 is a − b =
+eβ − e−β = 2 sinh β < 0 by Theorem 2.5(c), matching Version 1’s numerical Gate C analytically
+without floating-point approximation.
+
+5
+
+Closing the Site-Reflection Bridge: Universal All-β Positivity
+
+We now close the central open problem of Version 1: identifying the site-reflection form with the
+unnormalized Gibbs sum over paths of odd temporal length 2m + 1.
+Fix L, m ∈ N. Consider paths X = (X0 , . . . , X2m ) ∈ Ω2m+1
+of length 2m + 1, with the
+L
+reflection plane passing through the middle slice Xm . Define the past-half projection, reversed
+future-half projection, and global site-reflection involution by
+pastS (X)t := Xt ,
+
+revS (X)t := X2m−t
+
+ΘS (X)t := X2m−t
+
+(0 ≤ t ≤ m),
+
+(0 ≤ t ≤ 2m).
+
+(20)
+(21)
+
+Crucially, pastS (X)m = Xm = revS (X)m : the two halves share their boundary slice.
+Definition 5.1 (Fibred half-pair space and unfactored site Gibbs pairing). Define the fibred
+product of half-chains over the shared boundary slice,
+m+1
+FL,m := {(a, b) ∈ Ωm+1
+× ΩL
+: am = bm },
+L
+
+(22)
+
+and the site assembly map joinS : FL,m → Ω2m+1
+by
+L
+joinS (a, b) := (a0 , . . . , am−1 , am , bm−1 , . . . , b0 ) ∈ Ω2m+1
+.
+L
+
+(23)
+
+For any symmetric kernel K, slice weight w > 0, and F, G ∈ Am , define the unfactored
+site-reflected Gibbs-measure pairing on Ω2m+1
+by
+L
+meas
+SL,m
+(F, G) :=
+
+X
+
+F (pastS (X)) G(revS (X)) W2m+1 (X) ∈ C.
+
+(24)
+
+X∈Ω2m+1
+L
+
+Theorem 5.2 (Site assembly bijection and exact shared-slice weight identity). Let L, m ∈ N,
+let K : ΩL × ΩL → R be symmetric, and let w : ΩL → R>0 .
+
+8
+
+(a) Fibred-product bijection: The map joinS : FL,m → Ω2m+1
+is a bijection with two-sided
+L
+inverse splitS (X) := (pastS (X), revS (X)), and ΘS = joinS ◦ swap ◦ splitS satisfies Θ2S = id.
+(b) Exact weight identity: For every (a, b) ∈ FL,m with shared boundary slice σ := am = bm ,
+W2m+1 (joinS (a, b)) · w(σ) = Wm+1 (a) · Wm+1 (b),
+Wm+1 (a) Wm+1 (b)
+W2m+1 (joinS (a, b)) =
+.
+w(σ)
+
+(25)
+
+Proof. For (a), directly reading coordinates of joinS (a, b) = (a0 , . . . , am−1 , am , bm−1 , . . . , b0 )
+shows pastS (joinS (a, b)) = (a0 , . . . , am ) = a and revS (joinS (a, b)) = (b0 , . . . , bm−1 , am ) =
+b (since am = bm ). Conversely, for any X ∈ Ω2m+1
+, joinS (pastS (X), revS (X)) =
+L
+(X0 , . . . , Xm−1 , Xm , Xm+1 , . . . , X2m ) = X (Lean: splitSite_joinSite, joinSite_splitSite,
+thetaSite_involutive).
+Q
+Qm−1
+For (b), the slice weights in W2m+1 (joinS (a, b)) are ( m−1
+t=0 w(at )) w(σ) ( t=0 w(bt )); multiplying by w(σ) restores the second copy of w(σ) present in Wm+1 (a)Wm+1 (b). Meanwhile,
+Q
+the 2m bonds in joinS (a, b) split cleanly into the m past bonds m−1
+t=0 K(at , at+1 ) (ending at
+Qm−2
+am = σ) and the m reversed future bonds K(σ, bm−1 ) t=0 K(bm−1−t , bm−2−t ). Using symmetry
+Q
+K(ρ, τ ) = K(τ, ρ) and σ = bm , the future bond product equals m−1
+u=0 K(bu , bu+1 ). Dividing by
+w(σ) > 0 (never exploiting 0/0) yields (25) (Lean: gibbsW_joinSite_mul).
+Theorem 5.3 (Site collapse bridge and universal all-β Hermitian Gram positivity). Let L, m ∈ N,
+let w : ΩL → R>0 , and let K : ΩL × ΩL → R be any real symmetric kernel (in particular Ka,b
+for any a, b ∈ R, including antiferromagnetic β < 0). Then:
+(a) Site collapse identity on the Gibbs measure: For all F, G ∈ Am ,
+X (Φm F )(σ) (Φm G)(σ)
+
+meas
+SL,m
+(F, G) =
+
+w(σ)
+
+σ∈ΩL
+
+.
+
+(26)
+
+(b) Universal Gram positivity: For any finite family F1 , . . . , Fk ∈ Am and scalars c1 , . . . , ck ∈ C,
+k
+X
+
+meas
+ci cj SL,m
+(Fi , Fj ) =
+
+i,j=1
+
+X
+σ∈ΩL
+
+(Φm H)(σ)
+w(σ)
+
+2
+
+∈ R≥0 ⊂ C,
+
+H :=
+
+k
+X
+
+ci Fi .
+
+(27)
+
+i=1
+∼
+
+Proof. Reindexing (24) via the bijection joinS : FL,m −
+→ Ω2m+1
+of Theorem 5.2(a), stratifying
+L
+FL,m by the shared boundary slice σ ∈ ΩL , and substituting (25) gives
+meas
+SL,m
+(F, G) =
+
+X
+σ∈ΩL
+
+=
+
+1
+w(σ)
+
+X
+
+X
+
+F (a) G(b) Wm+1 (a) Wm+1 (b)
+
+a∈Ωm+1
+b∈Ωm+1
+L
+L
+am =σ bm =σ
+
+X (Φm F )(σ) (Φm G)(σ)
+σ∈ΩL
+
+w(σ)
+
+,
+
+since Wm+1 is real-valued (Lean: siteMeasPairing_eq_collapse). Sesquilinearity yields
+P
+P
+meas
+meas
+2
+i,j ci cj SL,m (Fi , Fj ) = SL,m (H, H) =
+σ |(Φm H)(σ)| /w(σ), which has imaginary part 0 and
+non-negative real part because |z|2 ≥ 0 and w(σ) > 0 (Lean: siteMeasPairing_gram_psd_all_beta).
+Remark 5.4 (Precise role of K in site reflection). Version 1 loosely stated that “no property of
+the kernel is used at all” for site reflection. Theorem 5.2–5.3 makes the exact logical boundary
+razor-sharp: symmetry K(σ, τ ) = K(τ, σ) (together with real-valuedness of K and w) is used to
+reverse the future half’s interior bonds when bridging the unfactored (2m + 1)-slice Gibbs sum
+to (26); however, no positivity or spectral property of K is ever used, so site reflection positivity
+holds unconditionally for all β ∈ R (even negative or sign-indefinite symmetric kernels K).
+9
+
+6
+
+Osterwalder–Schrader Reconstruction and Transfer-Operator
+Unification
+
+We now close the third open program item from Version 1 by explicitly constructing the OS
+quotient Hilbert spaces Hsite and Hbond and the self-adjoint transfer operator Te, entirely without
+square roots.
+
+6.1
+
+Null spaces, quotient Hilbert spaces, and critical β = 0 rank-1 collapse
+
+Equip the boundary space CΩL with the strictly positive-definite weighted Hermitian inner
+product
+X u(σ) v(σ)
+⟨u, v⟩w−1 :=
+,
+∥u∥2w−1 := ⟨u, u⟩w−1 .
+(28)
+w(σ)
+σ∈Ω
+L
+
+meas (F, F ) = 0} and (when K
+Define the null spaces Nsite := {F ∈ Am : SL,m
+a,b is PSD) Nbond :=
+meas
+{F ∈ Am : BL,m (F, F ) = 0}.
+
+Theorem 6.1 (OS quotient Hilbert spaces and critical β = 0 rank-1 collapse). Let L, m ∈ N,
+w : ΩL → R>0 , and a, b > 0.
+(a) Site OS Hilbert space (all a, b > 0, i.e. all β ∈ R): Nsite = ker(Φm ), and the boundary
+collapse descends to a unitary isomorphism
+∼
+
+Hsite := Am /Nsite −−→ (CΩL , ⟨·, ·⟩w−1 ),
+
+dim Hsite = 2L .
+
+(b) Bond OS Hilbert space at strict coupling (a > b > 0, i.e. β > 0): Nbond = ker(Φm ), and
+∼
+Φm induces a unitary isomorphism Hbond := Am /Nbond −
+→ (CΩL , ⟨·, Ka,b ·⟩) of dimension
+dim Hbond = 2L .
+(c) Critical β = 0 (a = b > 0) rank-1 collapse: At a = b, Ka,a (σ, τ ) = aL identically and
+2
+meas
+BL,m
+(F, F ) = aL
+
+X
+
+(Φm F )(σ) .
+
+(29)
+
+σ∈ΩL
+
+Hence Nbond = {F ∈ Am :
+
+P
+
+σ (Φm F )(σ) = 0} has codimension 1, so
+
+(
+
+dim Hbond =
+
+2L
+1
+
+if β > 0 (or L = 0),
+if β = 0 and L ≥ 1.
+
+(30)
+
+meas (F, F ) = ∥Φ F ∥2
+Proof. For (a), Theorem 5.3(a) gives SL,m
+m
+w−1 , which vanishes iff Φm F =
+0 because w(σ) > 0 for all σ (Lean: site_null_iff_collapse_zero); surjectivity of Φm
+(Lemma 4.5) yields the unitary isomorphism onto CΩL of dimension 2L . For (b), when a > b > 0,
+meas (F, F ) = 0 forces the Walsh transforms
+Theorem 2.4 and (7) show λS (a, b) > 0 for all S, so BL,m
+of Re(Φm F ) and Im(Φm F ) to vanish identically; Walsh inversion (Theorem 2.4(a)) then gives
+Φm F ≡ 0 (Lean: bond_null_strict_beta_iff). For (c), Ka,a (σ, τ ) = aL factors out of (16),
+giving (29) (Lean: bond_zero_beta_rank_one); since Φm is surjective, the linear functional
+P
+F 7→ σ (Φm F )(σ) is non-zero and its kernel has codimension 1.
+
+10
+
+0.6
+
+(b) OS Quotient Dimensions & Critical β = 0 Collapse
+
+(a) Exact normalized λmin (K) across L = 1, … , 4
+L=1
+L=2
+L=3
+
+L=4
+
+Bond RP fails (β < 0)
+L
+Bond & Site RP hold (tanh
+(β ≥ 0β)) at≥β0= 0)
+(rank-1
+
+Reconstructed Hilbert-space dimension
+
+Normalized minimum eigenvalue λmin (K)/λmax (K)
+
+0.8
+
+0.4
+0.2
+0.0
+
+−0.2
+−0.4
+−0.6
+−0.8
+
+λmin /λmax = tanh β < 0
+(all L ≥ 1, mult. L)
+
+−0.8 −0.6 −0.4 −0.2
+
+0.0
+
+0.2
+
+0.4
+
+Temporal coupling β
+
+0.6
+
+dim site (all β ∈ ℝ)
+dim bond (β > 0)
+dim bond (β = 0, rank-1 collapse)
+
+17.5
+15.0
+
+16
+
+12.5
+10.0
+
+8
+
+7.5
+5.0
+2.5
+
+4
+1
+
+1
+
+0.0
+
+0.8
+
+L=0
+
+2
+
+1
+L=1
+
+1
+
+1
+
+L=2
+
+L=3
+
+Spatial slice width L (|ΩL| = 2L)
+
+1
+L=4
+
+Figure 1: (a) Exact normalized minimum eigenvalue λmin (K)/λmax (K) of the Ising transfer
+kernel Keβ ,e−β across L = 1, . . . , 4: for all β < 0 and all L ≥ 1, the ratio collapses universally to
+tanh β < 0 (multiplicity L), whereas for β ≥ 0 it equals (tanh β)L ≥ 0. (b) Reconstructed OS
+Hilbert-space dimensions dim Hsite = 2L (all β ∈ R) versus dim Hbond (2L for β > 0, collapsing
+to 1 at β = 0).
+
+6.2
+
+Square-root-free transfer operator Te , shift intertwining, and OS Cauchy–
+Schwarz
+
+√
+Rather than conjugating K by w (which introduces irrational square roots), we work directly
+on (CΩL , ⟨·, ·⟩w−1 ) with the rational transfer operator Te : CΩL → CΩL defined by
+(Teu)(σ) := w(σ)
+
+X
+
+K(σ, τ ) u(τ ).
+
+(31)
+
+τ ∈ΩL
+1/2
+
+1/2
+
+1/2
+
+−1/2
+
+Notice that Te = W0 K = W0 (W0 KW0 )W0
+is similar to the symmetric matrix Tw :=
+1/2
+1/2
+e
+W0 KW0 (where W0 := diag(w(σ))), so T has the exact same spectrum as Tw . Define also
+the one-step past shift U : Am → Am+1 by (U F )(a0 , . . . , am , am+1 ) := F (a0 , . . . , am ), which
+embeds an (m + 1)-slice observable into an (m + 2)-slice half-chain shifted one step away from
+the reflection plane.
+Theorem 6.2 (Self-adjointness, shift-transfer intertwining, and bond-site unification). Let
+L, m ∈ N, w : ΩL → R>0 , and let K : ΩL × ΩL → R be any symmetric kernel.
+(a) Self-adjointness: ⟨Teu, v⟩w−1 = ⟨u, Tev⟩w−1 for all u, v ∈ CΩL .
+(b) Shift-transfer intertwining: Φm+1 (U F ) = Te(Φm F ) for every F ∈ Am .
+(c) Exact bond-site unification: For all F, G ∈ Am and every integer k ≥ 0 (writing U k : Am →
+Am+k ),
+meas
+SL,m+k
+(U k F, U k G) = ⟨Φm F, Te2k (Φm G)⟩w−1 ,
+meas
+BL,m+k
+(U k F, U k G) = ⟨Φm F, Te2k+1 (Φm G)⟩w−1 .
+
+In particular, the open-boundary partition functions satisfy ZN =
+
+(32)
+P
+
+WN (X)
+X∈ΩN
+L
+
+=
+
+⟨w, TeN −1 w⟩w−1 for every N ≥ 1.
+(d) OS Cauchy–Schwarz / log-convexity inequality (all β ∈ R): For every F ∈ Am ,
+meas
+Re BL,m
+(F, F )
+
+2
+
+meas
+≤ Re SL,m
+(F, F )
+
+
+
+11
+
+meas
+Re SL,m+1
+(U F, U F ) .
+
+
+
+(33)
+
+Proof. For (a), the factors w(σ) and w(σ)−1 cancel inside (28), leaving σ,τ u(τ )K(σ, τ )v(σ) =
+P
+e
+σ,τ u(σ)K(σ, τ )v(τ ) = ⟨u, T v⟩w−1 by K(σ, τ ) = K(τ, σ) (Lean: transferOp_selfAdjoint).
+For (b), splitting an (m + 2)-slice half-path ending at σ as (a0 , . . . , am , σ) with am = τ and using
+Wm+2 (a0 , . . . , am , σ) = Wm+1 (a0 , . . . , am ) K(τ, σ) w(σ) gives
+P
+
+(Φm+1 (U F ))(σ) = w(σ)
+
+X
+τ ∈ΩL
+
+X
+
+K(σ, τ )
+
+Wm+1 (a)F (a) = (Te(Φm F ))(σ)
+
+a:am =τ
+
+(Lean: collapse_shift_eq_transfer). Part (c) follows by induction on k from (a), (b),
+meas (F, G) = ⟨Φ F, T
+eΦm G⟩ −1 , Lean: bond_eq_ipW_transfer), and TheoTheorem 4.3(a) (BL,m
+m
+w
+2
+meas
+e
+rem 5.3(a) (SL,m+1 (U F, U G) = ⟨Φm F, T Φm G⟩w−1 , Lean: site_shift_eq_ipW_transfer_sq);
+setting F = G ≡ 1 at m = 0 (where Φ0 (1) = w) recovers ZN = ⟨w, TeN −1 w⟩w−1 . For (d), set
+u = Φm F and v = Teu; for every real t ∈ R, 0 ≤ ∥tu+v∥2w−1 = ∥u∥2w−1 t2 +2 Re⟨u, v⟩w−1 t+∥v∥2w−1 ,
+so the non-positive discriminant yields (Re⟨u, v⟩w−1 )2 ≤ ∥u∥2w−1 ∥v∥2w−1 , which is (33) (Lean:
+os_cauchy_schwarz).
+Equation (32) reveals the exact structural origin of the contrast between site and bond
+reflection: site reflection evaluates an even power Te2k of the self-adjoint transfer operator (hence
+always positive semidefinite for all β ∈ R), whereas bond reflection evaluates an odd power
+Te2k+1 (hence positive semidefinite if and only if Te ≥ 0 ⇐⇒ K ≥ 0).
+Proposition 6.3 (Perron–Frobenius contraction, Sylvester inertia, and uniform mass gap).
+Assume a, b > 0 and w : ΩL → R>0 on CΩL .
+1/2
+
+1/2
+
+(a) Sylvester inertia invariance: Because Tw = W0 Ka,b W0 is congruent to Ka,b over R and
+similar to Te, the numbers of positive, zero, and negative eigenvalues of Te equal those of
+Ka,b , independent of w > 0.
+(b) Normalized OS contraction and Rayleigh sandwich: Since Te is entrywise strictly positive,
+the Perron–Frobenius theorem gives a unique simple largest eigenvalue Λ0 > 0 satisfying
+wmin (a + b)L ≤ Λ0 (Te) ≤ wmax (a + b)L ,
+
+(34)
+
+e
+and the normalized transfer operator Tb := Λ−1
+0 T is a self-adjoint contraction on
+Ω
+(C L , ⟨·, ·⟩w−1 ) obeying 0 ≤ Tb ≤ I for β ≥ 0 (and −I ≤ Tb ≤ I for β < 0).
+
+(c) Uniform-weight spectral gap: When w ≡ c > 0 is constant, Te = cKa,b has exact eigenvalues
+c λS (a, b), so for every L ≥ 1 and β > 0 the spectral ratio and mass gap are volumeindependent:
+Λ1
+a−b
+=
+= tanh β,
+mgap (β) = − ln(tanh β) > 0.
+Λ0
+a+b
+1/2
+
+1/2
+
+Proof. Part (a) is Sylvester’s law of inertia applied to Tw = W0 Ka,b W0 . For (b), strict
+entrywise positivity of W0 Ka,b invokes Perron–Frobenius for existence, simplicity, and dominance
+1/2
+of Λ0 > 0; for any non-zero x ∈ RΩL , wmin ∥x∥22 ≤ ∥W0 x∥22 ≤ wmax ∥x∥22 together with
+λmax (Ka,b ) = (a + b)L gives (34) (via the Rayleigh quotient Λ0 = maxy̸=0
+
+1/2
+
+y T W0
+
+1/2
+
+KW0
+
+yT y
+
+y
+
+for
+
+P
+K ≥ 0, and in general from row-sum bounds minσ τ Teστ = wmin (a+b)L ≤ Λ0 ≤ wmax (a+b)L =
+P e
+maxσ
+Tστ for all a, b > 0 since every row sum of Ka,b equals (a + b)L !). Part (c) follows
+τ
+
+directly from Theorem 2.4(c).
+
+12
+
+7
+
+Open vs. Periodic Temporal Boundary Conditions
+
+A critical subtle point omitted in Version 1 is that the single-bond factorization (15) relies strictly
+on open temporal boundary conditions (2). Under periodic temporal boundary conditions on
+N ≥ 2 slices, the Gibbs weight acquires a wrap-around bond:
+WNper (X) := WN (X) K(XN −1 , X0 ).
+
+(35)
+
+Proposition 7.1 (Failure of single-boundary factorization under periodic boundaries). For
+every symmetric K, w, and a, b ∈ Ωm+1
+,
+L
+per
+W2m+2
+(joinB (a, b)) = Wm+1 (a) K(am , bm ) K(a0 , b0 ) Wm+1 (b).
+
+(36)
+
+In particular, at L = 1, m = 1, w ≡ 1, a = 2, b = 1, and a = b = ((0), (0)) ∈ Ω21 , we have
+W4per (joinB (a, a)) = 16 ̸= 8 = W2 (a) K(a1 , a1 ) W2 (a).
+Proof. In joinB (a, b) = (a0 , . . . , am , bm , . . . , b0 ), the last slice is b0 and the first slice is a0 , so
+multiplying (15) by K(b0 , a0 ) = K(a0 , b0 ) gives (36) (Lean: gibbsWPer_joinBond). Evaluating
+at K1 (0, 0) = 2, w ≡ 1 gives W2 (a) = 2, hence 2 · 2 · 2 · 2 = 16 ̸= 8 = 2 · 2 · 2 (Lean:
+periodic_breaks_single_bond_factorization).
+Nevertheless, periodic bond reflection positivity is restored by replacing the single-boundary
+ΩL ×ΩL (for m = m′ + 1 ≥ 1, i.e.
+collapse Φm with the two-boundary collapse Φper
+m′ : Am′ +1 → C
+2m′ + 4 slices),
+(Φper
+m′ F )(σ0 , σm ) :=
+
+X
+
+Wm′ +2 (σ0 , a, σm ) F (σ0 , a, σm ),
+
+a = (a1 , . . . , am′ ).
+
+(37)
+
+′
+a∈Ωm
+L
+
+Theorem 7.2 (Periodic two-boundary K ⊗ K collapse and positivity). For every L ∈ N,
+m′ ∈ N, symmetric K, weight w, and F, G ∈ Am′ +1 , the periodic bond-reflected Gibbs pairing
+P
+per
+per
+′
+BL,m
+F (pastB X) G(revB X) W2m
+′ +1 (F, G) :=
+′ +4 (X) satisfies
+X∈Ω2m +4
+L
+
+per
+BL,m
+′ +1 (F, G) =
+
+X
+
+per
+(Φper
+m′ F )(σ0 , σm ) K(σ0 , τ0 ) K(σm , τm ) (Φm′ G)(τ0 , τm ).
+
+(38)
+
+σ0 ,σm ,τ0 ,τm ∈ΩL
+per
+Consequently, when K = Ka,b with a + b ≥ 0 and a ≥ b, BL,m
+′ +1 (F, F ) has zero imaginary part
+and non-negative real part for every complex observable F ∈ Am′ +1 .
+′
+
+′
+
++2
++2
+Proof. Substitute (36) into the reindexed sum over (a, b) ∈ Ωm
+× Ωm
+and stratL
+L
+ify by both endpoints (a0 , am′ +1 ) = (σ0 , σm ) and (b0 , bm′ +1 ) = (τ0 , τm ) to obtain (38)
+(Lean: bondPerPairing_eq_twoBdry). By Theorem 2.4(b), the Kronecker kernel (Ka,b ⊗
+Ka,b )((σ0 , σm ), (τ0 , τm )) = Ka,b (σ0 , τ0 )Ka,b (σm , τm ) has Walsh eigenvalues λS1 (a, b)λS2 (a, b) ≥ 0
+for a + b ≥ 0 and a ≥ b, so Lemma 3.1 yields non-negativity (Lean: bondPerPairing_psd).
+
+Analogously, on a periodic ring of even length 2m (m ≥ 1) reflected through the antipodal
+pair of sites {0, m}, two boundary slices are shared and the periodic site pairing collapses to
+P
+per
+2
+σ0 ,σm |(Φm−1 F )(σ0 , σm )| /(w(σ0 )w(σm )) ≥ 0 for all β ∈ R (cross-checked identically in Suite 5
+of exact_verify.py). Figure 2 summarizes all three reflection geometries.
+
+8
+
+Formal Verification, Exact Zero-Float Cross-Checks, and Epistemic Boundary
+
+Every claim in this manuscript is backed by two independent machine-verification artifacts
+archived in github.com/lluiseriksson/z2-reflection-collapse-v2 (release v1.0.0, MIT
+license, green GitHub Actions CI on both main and v1.0.0):
+13
+
+N
+
+1. Open Bond Reflection ( = 2
+
+a0
+
+⋯
+
+am
+
+N
+
+2. Open Site Reflection ( = 2
+
+a0
+
+m + 2, disjoint halves)
+
+⋯
+
+⋯
+
+b0
+
+⟨ΦmF, KΦmG⟩ = ⟨ΦmF, TΦmG⟩w−
+PSD ⇔ β ≥ 0 (for L ≥ 1)
+̃
+
+1
+
+m + 1, fibred product am = bm = σ)
+
+⋯
+
+σ
+
+∑σ (ΦmF)(σ)(ΦmG)(σ)/w(σ)
+PSD for ALL β ∈ ℝ (uses K = K T, w > 0)
+
+b0
+
+N
+
+m + 2, two crossing bonds)
+
+am
+
+bm
+
+3. Periodic Bond Reflection ( = 2
+
+a0
+
+⋯
+
+bm
+
+⋯
+
+b0
+
+⟨Φm F, (K ⊗ K)Φm G⟩
+Single-bdry fails; K ⊗ K PSD ⇔ β ≥ 0
+per
+
+per
+
+K a b0)
+
+wrap bond ( 0,
+
+Figure 2: Comparison of the three finite-volume reflection geometries established in Sections 4–7:
+open bond reflection (N = 2m + 2, single crossing kernel K, PSD iff β ≥ 0 for L ≥ 1), open site
+reflection (N = 2m + 1, fibred product over shared slice σ, PSD for all β ∈ R), and periodic
+bond reflection (N = 2m + 2, two crossing bonds giving K ⊗ K on the two-boundary collapse
+Φper
+m ).
+(1) Standalone zero-Mathlib Lean 4.36.0 formalization (lean/Z2ReflectionCollapse.lean,
+lean/AuditAxioms.lean): Constructs an exact quotient rational field RatQ, complex
+rationals CQ = RatQ[i], fixed-length slice and path vectors Vec, finite list sums, and proves
+46 audited theorems (3 rational-core lemmas and 43 domain theorems) universally
+quantified over arbitrary L, m ∈ N, w, K, a, b, and complex observables F, G. The project
+compiles cleanly with lake build under -DwarningAsError=true with 0 errors, 0
+warnings, 0 sorry, 0 native_decide, and AuditAxioms.lean confirms all 46 audited
+declarations depend strictly on standard Lean axioms [propext, Classical.choice,
+Quot.sound].
+(2) AST-audited zero-floating-point Python/SymPy suite (src/exact_verify.py,
+src/ast_zero_float_audit.py, tests/test_exact_verify.py): An abstract-syntaxtree auditor verifies 0 floating-point or complex literals and 0 imports/calls to float, math,
+numpy, or scipy in src/exact_verify.py. Using solely Python fractions.Fraction and
+sympy.Rational, five suites verify: (S1) exact Walsh–Hadamard diagonalization across
+30 (L, a, b) cells (L = 0, . . . , 4) plus symbolic sinh / cosh equivalence; (S2) brute-force
+whole-path matrix equality M bond = ΦTm KΦm and M site = ΦTm W0−1 Φm (0 rational error,
+superseding v1’s 10−12 float gates A1/A2) plus exact pivoted Schur-complement Hermitian
+PSD over Q[i] across 18 (L, m, a, b) cells with non-uniform weights w; (S3) exact right-inverse
+∗
+Φm Jm = I and direct whole-path evaluation of FL,m
+across 12 antiferromagnetic cells plus
+exact Gate C eigenvalue a − b; (S4) OS Hilbert-space ranks, shift-transfer intertwining
+Φm+1 U = TeΦm , exact partition-function trace law ZN = ⟨w, TeN −1 w⟩w−1 , and exact OS
+Cauchy–Schwarz across 6 cells; and (S5) the periodic counterexample (16 ̸= 8) and exact
+K ⊗ K / W0−1 ⊗ W0−1 periodic factorizations. All 6/6 pytest -W error tests pass.
+Table 3 records representative exact rational witness values and partition functions from
+data/exact_tables.json, and Table 4 states the exact epistemic boundary between machinechecked Lean theorems, zero-float computer checks, and classical real-analytic steps.
+
+9
+
+Conclusion
+
+By constructing an explicit pinned-interior right inverse Jm of the boundary collapse Φm ,
+proving the fibred-product site bijection and shared-slice weight identity, and formulating
+14
+
+Table 3:
+Selected exact rational outputs from Suites 2–4 of exact_verify.py
+(data/exact_tables.json) for non-uniform slice weights w(σ) > 0: brute-force bond/site
+meas (F ∗ , F ∗ ) = 2L (a − b)(a + b)L−1 , and
+matrix ranks, exact negative sharpness witness BL,m
+L,m
+L,m
+Rayleigh bounds wmin (a + b)L ≤ Λ0 (Te) ≤ wmax (a + b)L .
+(L, m)
+
+(a, b)
+
+Bond paths
+
+rank(M site )
+
+rank(M bond )
+
+meas
+∗
+∗
+BL,m
+(FL,m
+, FL,m
+)
+
+[wmin (a + b)L , wmax (a + b)L ]
+
+(1, 0)
+(1, 1)
+(1, 2)
+(2, 0)
+(2, 1)
+(2, 1)
+(3, 0)
+(3, 0)
+
+(3/2, 2/3)
+(1, 1)
+(2/3, 3/2)
+(2/3, 3/2)
+(1, 1)
+(1/2, 2)
+(2/3, 3/2)
+(1/2, 2)
+
+4
+16
+64
+16
+256
+256
+64
+64
+
+2
+2
+2
+4
+4
+4
+8
+8
+
+2
+1
+2
+4
+1
+4
+8
+8
+
+— (PSD)
+— (PSD, rank-1)
+−5/3
+−65/9
+— (PSD, rank-1)
+−15
+−845/27
+−75
+
+[13/10, 13/9]
+[6/5, 4/3]
+[13/10, 13/9]
+[169/63, 1183/180]
+[16/7, 28/5]
+[25/7, 35/4]
+—
+—
+
+Table 4: Epistemic boundary separating machine-checked Lean 4.36.0 proofs over Q/Q[i], exact
+SymPy/Fraction checks, and real-analytic specializations.
+Result family
+
+Machine-checked in Lean 4.36.0
+
+Analytic / Python extension
+
+Walsh decomposition, PSD,
+min eigenvalues (Thms. 2.4–
+2.5)
+Bond & site bridges, Gram
+PSD, sharpness (Thms. 4.3,
+4.6, 5.2, 5.3)
+OS null spaces, Te selfadjointness,
+intertwining,
+Cauchy–Schwarz (Thms. 6.1–
+6.2)
+Periodic counterexample &
+K ⊗ K collapse (Prop. 7.1,
+Thm. 7.2)
+
+Proved for all L ∈ N and a, b ∈ Q
+(RatQ).
+
+Identical
+proof
+over
+R;
+SymPy checks (eβ , e−β )
+↔
+2 cosh β, 2 sinh β.
+Identical proof over C; brute-force
+matrix equality checked over 18
+(L, m, a, b) cells.
+Perron–Frobenius simplicity of
+Λ0 (Te) and − ln(tanh β) mass gap
+(Prop. 6.3) are classical real analysis.
+Periodic 2m-ring site factorization
+also checked in Suite 5.
+
+Proved for all L, m ∈ N, w > 0, F, G :
+Ωm+1
+→ Q[i].
+L
+Proved for all L, m ∈ N over Q/Q[i]
+without square roots.
+
+Proved for all L, m′ ∈ N over Q/Q[i].
+
+Osterwalder–Schrader reconstruction directly through the square-root-free transfer operator
+Te on (CΩL , ⟨·, ·⟩w−1 ), we have completed the entire finite-volume reflection-positivity program
+for the coupled ZL
+2 slice chain. Bond and site reflection emerge as odd and even powers of a
+single self-adjoint operator Te, explaining both why site reflection positivity holds unconditionally
+for all β ∈ R and why bond reflection positivity holds for L ≥ 1 if and only if β ≥ 0 (with a
+critical rank-1 Hilbert-space collapse at β = 0). All 46 algebraic and structural theorems are
+machine-checked in standalone zero-Mathlib Lean 4.36.0 and independently cross-checked by an
+AST-audited zero-floating-point exact rational suite.
+
+References
+[1] Lluis Eriksson. Exact reflection positivity, character diagonalization, Riccati–Bessel bounds,
+and all-coupling transfer-matrix mass gaps for L-link SU (N ) Wilson cylinders and finite
+spatial-slab gauge theories. AIRR.SCIENCE, ARR-2026-0P7ATP57G18YN90M, 2026.
+[2] Lluis Eriksson. The measure the spectral results were about: a machine-checked transfer
+bridge for the spatial Z2 slice. AIRR.SCIENCE, ARR-2026-2TTA0WSQBT89X964, 2026.
+[3] Lluis Eriksson. The weight that could not break it: Machine-checked endpoint reflection
+positivity for the coupled Z2 slice. AIRR.SCIENCE, ARR-2026-02YRWX53DG9M3R0R,
+2026.
+
+15
+
+[4] Jürg Fröhlich, Robert Israel, Elliott H. Lieb, and Barry Simon. Phase transitions and
+reflection positivity. I. General theory and long range lattice models. Communications in
+Mathematical Physics, 62(1):1–34, 1978.
+[5] James Glimm and Arthur Jaffe. Quantum Physics: A Functional Integral Point of View.
+Springer-Verlag, New York, 2nd edition, 1987.
+[6] Arthur Jaffe and Edward Witten. Quantum Yang–Mills theory. Clay Mathematics Institute
+Millennium Prize Problem description, 2000.
+[7] Konrad Osterwalder and Robert Schrader. Axioms for Euclidean Green’s functions. Communications in Mathematical Physics, 31(2):83–112, 1973.
+[8] Konrad Osterwalder and Robert Schrader. Axioms for Euclidean Green’s functions II.
+Communications in Mathematical Physics, 42(3):281–305, 1975.
+[9] Konrad Osterwalder and Erhard Seiler. Gauge field theories on a lattice. Annals of Physics,
+110(2):440–471, 1978.
+
+16
+
+

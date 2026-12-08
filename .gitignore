@@ -1,0 +1,9 @@
+.lake/
+.pytest_cache/
+__pycache__/
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc

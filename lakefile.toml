@@ -1,0 +1,13 @@
+name = "z2-reflection-collapse"
+version = "2.0.0"
+defaultTargets = ["Z2ReflectionCollapse", "AuditAxioms"]
+
+[[lean_lib]]
+name = "Z2ReflectionCollapse"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "AuditAxioms"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]
